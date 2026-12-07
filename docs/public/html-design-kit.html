@@ -1,0 +1,1763 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTML 设计依据与动态组件库</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* ============================================================
+   0. Tokens —— 全部设计依据收敛在这里，换主题只改这一层
+   ============================================================ */
+:root{
+  --font-sans:"Noto Sans SC",-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+
+  --paper:#ffffff;
+  --paper-2:#f5f5f7;
+  --paper-3:#fafafc;
+  --ink:#1d1d1f;
+  --ink-2:#4b4b50;
+  --ink-3:#86868b;
+  --line:rgba(0,0,0,.10);
+  --line-soft:rgba(0,0,0,.06);
+  --line-strong:rgba(0,0,0,.18);
+
+  --accent:#0071e3;
+  --accent-2:#0060c0;
+  --accent-soft:rgba(0,113,227,.10);
+  --accent-line:rgba(0,113,227,.28);
+  --warm:#c2410c;
+  --ok:#0f8a5f;
+
+  --r-xs:6px; --r-s:10px; --r-m:16px; --r-l:22px; --r-xl:32px;
+  --r-pill:999px;
+
+  --sh-1:0 1px 2px rgba(0,0,0,.04), 0 10px 30px -18px rgba(0,0,0,.16);
+  --sh-2:0 30px 80px -40px rgba(0,0,0,.30), 0 2px 6px rgba(0,0,0,.04);
+
+  --ease:cubic-bezier(.2,.7,.3,1);
+  --ease-out:cubic-bezier(.16,1,.3,1);
+  --spring:cubic-bezier(.34,1.56,.64,1);
+  --t-1:140ms; --t-2:220ms; --t-3:380ms; --t-4:600ms;
+
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px;
+  --sp-6:24px; --sp-8:32px; --sp-12:48px; --sp-16:64px; --sp-24:96px;
+
+  --wrap:1120px;
+  --nav-h:58px;
+
+  --brand-grad:linear-gradient(100deg,#0071e3 0%,#4aa8ff 42%,#0a2540 100%);
+}
+
+[data-theme="dark"]{
+  --paper:#0a0a0c;
+  --paper-2:#141417;
+  --paper-3:#1b1b1f;
+  --ink:#f5f5f7;
+  --ink-2:#b4b4bb;
+  --ink-3:#7c7c85;
+  --line:rgba(255,255,255,.12);
+  --line-soft:rgba(255,255,255,.07);
+  --line-strong:rgba(255,255,255,.22);
+
+  --accent:#4aa8ff;
+  --accent-2:#7cc4ff;
+  --accent-soft:rgba(74,168,255,.14);
+  --accent-line:rgba(74,168,255,.34);
+  --warm:#ff8a5c;
+  --ok:#3ddc9a;
+
+  --sh-1:0 1px 2px rgba(0,0,0,.5), 0 10px 30px -18px rgba(0,0,0,.8);
+  --sh-2:0 40px 90px -50px rgba(0,0,0,.9);
+
+  --brand-grad:linear-gradient(100deg,#7cc4ff 0%,#4aa8ff 45%,#dbeafe 100%);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:var(--font-sans); font-size:16px; line-height:1.65;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  transition:background var(--t-3) var(--ease), color var(--t-3) var(--ease);
+}
+img,svg{display:block;max-width:100%}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+h1,h2,h3,h4,p{margin:0}
+::selection{background:var(--accent);color:#fff}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+
+.mono{font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+.wrap{max-width:var(--wrap);margin-inline:auto;padding-inline:24px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3)}
+.eyebrow::before{content:"";width:22px;height:1px;background:var(--accent)}
+.lead{color:var(--ink-2);font-size:16.5px;line-height:1.75;max-width:62ch}
+
+/* ============================================================
+   1. 导航 —— sticky 吸顶 + 阅读进度
+   ============================================================ */
+.nav{
+  position:sticky;top:0;z-index:80;height:var(--nav-h);
+  backdrop-filter:saturate(180%) blur(18px);-webkit-backdrop-filter:saturate(180%) blur(18px);
+  background:color-mix(in srgb,var(--paper) 78%,transparent);
+  border-bottom:1px solid var(--line-soft);
+}
+.nav__in{height:100%;display:flex;align-items:center;gap:18px;max-width:var(--wrap);margin-inline:auto;padding-inline:24px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:-.02em;font-size:14px;color:var(--ink);text-decoration:none}
+.brand:hover{text-decoration:none}
+.brand__dot{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+.nav__links{display:flex;gap:2px;margin-left:auto}
+.nav__links a{
+  font-size:13px;color:var(--ink-2);padding:7px 11px;border-radius:var(--r-pill);text-decoration:none;
+  transition:color var(--t-2) var(--ease),background var(--t-2) var(--ease);
+}
+.nav__links a:hover{color:var(--ink);background:var(--paper-2);text-decoration:none}
+.theme-btn{
+  margin-left:6px;display:inline-flex;align-items:center;gap:7px;
+  height:32px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r-pill);
+  font-size:12px;color:var(--ink-2);background:var(--paper-3);
+  transition:border-color var(--t-2) var(--ease),color var(--t-2) var(--ease);
+}
+.theme-btn:hover{border-color:var(--line-strong);color:var(--ink)}
+.theme-btn__ico{width:12px;height:12px;border-radius:50%;background:var(--ink);position:relative;overflow:hidden}
+.theme-btn__ico::after{content:"";position:absolute;inset:0;background:var(--paper);transform:translateX(50%)}
+[data-theme="dark"] .theme-btn__ico::after{transform:translateX(50%);border-radius:50%;left:-25%}
+#prog{position:fixed;left:0;top:0;height:2px;width:100%;transform:scaleX(0);transform-origin:0 50%;background:var(--accent);transition:transform 80ms linear;z-index:95}
+
+/* ============================================================
+   2. 首屏
+   ============================================================ */
+.hero{position:relative;overflow:hidden;padding:clamp(64px,9vw,120px) 0 clamp(48px,6vw,84px);border-bottom:1px solid var(--line-soft)}
+.hero__bg{position:absolute;inset:0;pointer-events:none;z-index:0}
+.hero__bg::before{
+  content:"";position:absolute;inset:-20% -10% auto;height:120%;z-index:0;
+  background:
+    radial-gradient(60% 50% at 18% 8%, var(--accent-soft) 0%, transparent 70%),
+    radial-gradient(45% 40% at 82% 0%, rgba(120,180,255,.16) 0%, transparent 70%);
+  filter:blur(4px);
+}
+.hero__bg::after{
+  content:"";position:absolute;inset:0;
+  background-image:linear-gradient(to right,var(--line-soft) 1px,transparent 1px),
+                    linear-gradient(to bottom,var(--line-soft) 1px,transparent 1px);
+  background-size:72px 72px;
+  mask-image:radial-gradient(70% 60% at 50% 30%,#000 0%,transparent 78%);
+  -webkit-mask-image:radial-gradient(70% 60% at 50% 30%,#000 0%,transparent 78%);
+  opacity:.55;
+}
+.hero .wrap{position:relative;z-index:1}
+.hero h1{
+  margin-top:20px;
+  font-size:clamp(38px,6.4vw,74px);
+  line-height:1.03;letter-spacing:-.045em;font-weight:900;max-width:19ch;
+}
+.hero h1 em{
+  font-style:normal;
+  background:var(--brand-grad);-webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero__sub{margin-top:24px;max-width:56ch;font-size:clamp(15px,1.5vw,17.5px);line-height:1.75;color:var(--ink-2)}
+.hero__acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:32px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  height:44px;padding:0 22px;border-radius:var(--r-pill);font-size:14px;font-weight:500;
+  text-decoration:none;border:1px solid transparent;
+  transition:transform var(--t-2) var(--ease),background var(--t-2) var(--ease),box-shadow var(--t-2) var(--ease),border-color var(--t-2) var(--ease);
+}
+.btn:hover{text-decoration:none;transform:translateY(-1px)}
+.btn--primary{background:var(--accent);color:#fff;box-shadow:0 10px 24px -14px var(--accent)}
+.btn--primary:hover{background:var(--accent-2)}
+.btn--ghost{background:transparent;color:var(--ink);border-color:var(--line-strong)}
+.btn--ghost:hover{background:var(--paper-2)}
+.hero__meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:36px}
+.chip{
+  display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;
+  border:1px solid var(--line);border-radius:var(--r-pill);
+  font-family:var(--font-mono);font-size:10.5px;letter-spacing:.06em;color:var(--ink-3);background:var(--paper-3)
+}
+.chip i{width:5px;height:5px;border-radius:50%;background:var(--ok)}
+
+/* ============================================================
+   3. 区块骨架
+   ============================================================ */
+.sec{padding:clamp(56px,7vw,96px) 0;border-bottom:1px solid var(--line-soft);scroll-margin-top:calc(var(--nav-h) + 12px)}
+.sec:last-of-type{border-bottom:0}
+.sec__head{display:grid;grid-template-columns:1fr;gap:14px;margin-bottom:clamp(32px,4vw,52px)}
+.sec__head h2{font-size:clamp(26px,3.4vw,40px);line-height:1.12;letter-spacing:-.03em;font-weight:800;max-width:24ch}
+.sec__idx{font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;color:var(--ink-3)}
+
+/* 小节 */
+.blk{margin-top:clamp(36px,4vw,56px)}
+.blk__t{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.blk__t h3{font-size:17px;font-weight:700;letter-spacing:-.01em}
+.blk__t .mono{font-size:10px;color:var(--ink-3)}
+.blk__d{font-size:13.5px;color:var(--ink-3);margin-bottom:22px;max-width:66ch}
+
+/* ============================================================
+   4. 色板
+   ============================================================ */
+.sw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px}
+.sw{border:1px solid var(--line);border-radius:var(--r-m);overflow:hidden;background:var(--paper-2)}
+.sw__c{height:76px;position:relative}
+.sw__c::after{content:"";position:absolute;inset:0;box-shadow:inset 0 -1px 0 rgba(0,0,0,.06)}
+.sw__m{padding:10px 12px 12px}
+.sw__n{display:block;font-size:12.5px;font-weight:600;letter-spacing:-.01em}
+.sw__v{display:block;font-family:var(--font-mono);font-size:10.5px;color:var(--ink-3);margin-top:2px}
+.sw__u{display:block;font-size:11px;color:var(--ink-3);margin-top:5px;line-height:1.4}
+
+/* ============================================================
+   5. 间距 / 字阶
+   ============================================================ */
+.space-list{display:grid;gap:9px}
+.space-row{display:grid;grid-template-columns:58px 1fr 118px;align-items:center;gap:14px}
+.space-row__lbl{font-family:var(--font-mono);font-size:10.5px;color:var(--ink-3)}
+.space-row__bar{height:8px;border-radius:2px;background:var(--accent-soft);border-left:2px solid var(--accent)}
+.space-row__val{font-family:var(--font-mono);font-size:10px;color:var(--ink-3);text-align:right;white-space:nowrap}
+
+.type-spec{display:grid;gap:2px;border-top:1px solid var(--line-soft)}
+.type-row{display:grid;grid-template-columns:78px 1fr;gap:18px;align-items:baseline;padding:14px 0;border-bottom:1px solid var(--line-soft)}
+.type-row .mono{font-size:10px;color:var(--ink-3)}
+.type-row__txt{letter-spacing:-.02em}
+
+/* ============================================================
+   6. 层次 / 动效
+   ============================================================ */
+.layer-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.layer{border:1px solid var(--line);border-radius:var(--r-m);padding:18px;background:var(--paper-3)}
+.layer__demo{height:64px;border-radius:var(--r-s);background:var(--paper);border:1px solid var(--line);display:grid;place-items:center;margin-bottom:14px}
+.layer__demo--sh{box-shadow:var(--sh-1)}
+.layer__demo--blur{background:color-mix(in srgb,var(--paper) 60%,transparent);backdrop-filter:blur(10px)}
+.layer h4{font-size:13.5px;font-weight:700;margin-bottom:4px}
+.layer p{font-size:12.5px;color:var(--ink-3);line-height:1.6}
+
+.rule-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1px;background:var(--line-soft);border:1px solid var(--line-soft);border-radius:var(--r-m);overflow:hidden}
+.rule{background:var(--paper);padding:20px}
+.rule__n{display:block;font-family:var(--font-mono);font-size:10px;color:var(--accent);letter-spacing:.1em;margin-bottom:8px}
+.rule h4{font-size:14px;margin-bottom:6px;letter-spacing:-.01em}
+.rule p{font-size:12.5px;color:var(--ink-2);line-height:1.65}
+
+/* ============================================================
+   7. 页面模板
+   ============================================================ */
+.wire{
+  border:1px solid var(--line);border-radius:var(--r-l);background:var(--paper-2);
+  padding:14px;display:grid;gap:10px;
+}
+.wire__bar{
+  border-radius:10px;background:var(--paper);border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;padding:0 14px;height:44px;
+}
+.wire__lbl{font-family:var(--font-mono);font-size:10px;letter-spacing:.08em;color:var(--ink-3)}
+.wire__dots{display:flex;gap:5px}
+.wire__dots i{width:6px;height:6px;border-radius:50%;background:var(--line-strong)}
+.wire__row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.wire__box{border-radius:10px;background:var(--paper);border:1px dashed var(--line-strong);min-height:72px;display:grid;place-items:center;text-align:center;padding:10px}
+.wire__box--accent{background:var(--accent-soft);border:1px solid var(--accent-line)}
+.wire__box .wire__lbl{color:var(--ink-2)}
+.wire__hero{min-height:120px;border-radius:12px;background:
+  radial-gradient(60% 90% at 20% 0%,var(--accent-soft),transparent 70%),var(--paper);
+  border:1px solid var(--line);display:grid;place-items:center;text-align:center;gap:6px;padding:16px}
+.wire__hero b{font-size:15px;letter-spacing:-.02em}
+.wire__hero span{font-size:11.5px;color:var(--ink-3)}
+
+.tpl-table{border:1px solid var(--line);border-radius:var(--r-m);overflow:hidden;margin-top:18px}
+.tpl-row{display:grid;grid-template-columns:120px 1fr 172px;gap:16px;padding:13px 16px;border-bottom:1px solid var(--line-soft);background:var(--paper);align-items:baseline}
+.tpl-row:last-child{border-bottom:0}
+.tpl-row--h{background:var(--paper-2)}
+.tpl-row--h .mono{color:var(--ink-3)}
+.tpl-row__k{font-size:12.5px;font-weight:600}
+.tpl-row__v{font-size:12.5px;color:var(--ink-2)}
+.tpl-row__m{font-family:var(--font-mono);font-size:10.5px;color:var(--ink-3)}
+
+/* ============================================================
+   8. 组件区
+   ============================================================ */
+.comp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px}
+.comp{
+  border:1px solid var(--line);border-radius:var(--r-l);background:var(--paper-2);
+  overflow:hidden;display:flex;flex-direction:column;
+  transition:border-color var(--t-3) var(--ease),box-shadow var(--t-3) var(--ease)
+}
+.comp:hover{border-color:var(--accent-line);box-shadow:var(--sh-1)}
+.comp--wide{grid-column:1 / -1}
+.comp__hd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px 0}
+.comp__ttl{display:flex;align-items:center;gap:8px}
+.comp__ttl h4{font-size:13.5px;font-weight:700;letter-spacing:-.01em}
+.comp__tag{font-family:var(--font-mono);font-size:9.5px;letter-spacing:.06em;color:var(--accent);background:var(--accent-soft);border-radius:var(--r-pill);padding:3px 8px}
+.demo{
+  min-height:212px;margin:12px;border-radius:var(--r-m);
+  background:var(--paper);border:1px solid var(--line-soft);
+  display:grid;place-items:center;padding:26px 20px;position:relative;overflow:hidden;
+}
+.demo__hint{position:absolute;left:12px;bottom:10px;font-family:var(--font-mono);font-size:9.5px;letter-spacing:.08em;color:var(--ink-3)}
+.comp__ft{display:flex;align-items:center;gap:8px;padding:0 16px 16px;flex-wrap:wrap}
+.comp__note{flex:1;min-width:120px;font-size:11.5px;color:var(--ink-3);line-height:1.5}
+.mini-btn{
+  height:30px;padding:0 12px;border-radius:var(--r-pill);border:1px solid var(--line);
+  background:var(--paper-3);font-size:11.5px;color:var(--ink-2);
+  display:inline-flex;align-items:center;gap:5px;
+  transition:all var(--t-2) var(--ease);white-space:nowrap;
+}
+.mini-btn:hover{border-color:var(--accent-line);color:var(--accent);background:var(--accent-soft)}
+.mini-btn--on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.mini-btn--on:hover{background:var(--accent-2);color:#fff}
+.code{display:none;margin:0 16px 16px;border:1px solid var(--line);border-radius:var(--r-s);background:var(--paper-3);overflow:hidden}
+.code.on{display:block}
+.code pre{margin:0;padding:14px;overflow:auto;max-height:290px;font-family:var(--font-mono);font-size:11.5px;line-height:1.65;color:var(--ink-2);tab-size:2}
+.code pre::-webkit-scrollbar{width:8px;height:8px}
+.code pre::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:8px}
+
+/* ---- C1 聚光卡片 ---- */
+.spot{position:relative;width:100%;max-width:320px;border-radius:var(--r-m);padding:22px;overflow:hidden;
+  background:var(--paper-2);border:1px solid var(--line);isolation:isolate}
+.spot__glow{position:absolute;inset:0;z-index:-1;opacity:0;transition:opacity var(--t-3) var(--ease);
+  background:radial-gradient(240px 240px at var(--mx,50%) var(--my,50%),var(--accent-soft),transparent 72%)}
+.spot:hover .spot__glow{opacity:1}
+.spot__eyebrow{display:block;font-family:var(--font-mono);font-size:9.5px;letter-spacing:.14em;color:var(--accent);margin-bottom:10px}
+.spot h5{font-size:16px;letter-spacing:-.02em;margin-bottom:6px}
+.spot p{font-size:12.5px;color:var(--ink-3);line-height:1.65}
+.spot__link{display:inline-flex;align-items:center;gap:5px;margin-top:14px;font-size:12px;color:var(--accent)}
+.spot__link svg{width:12px;height:12px;transition:transform var(--t-2) var(--ease)}
+.spot:hover .spot__link svg{transform:translateX(3px)}
+
+/* ---- C2 倾斜卡 ---- */
+.tilt{perspective:900px;width:100%;max-width:300px}
+.tilt__in{
+  border-radius:var(--r-m);padding:24px;background:var(--paper-2);border:1px solid var(--line);
+  transition:transform var(--t-3) var(--ease-out),box-shadow var(--t-3) var(--ease-out);
+  transform-style:preserve-3d;will-change:transform;
+}
+.tilt__badge{display:inline-block;font-family:var(--font-mono);font-size:9.5px;letter-spacing:.1em;color:#fff;background:var(--accent);padding:3px 8px;border-radius:var(--r-pill);margin-bottom:12px}
+.tilt h5{font-size:17px;letter-spacing:-.02em;margin-bottom:6px}
+.tilt p{font-size:12.5px;color:var(--ink-3)}
+
+/* ---- C3 流光边框 ---- */
+.glow-wrap{position:relative;border-radius:var(--r-m);padding:1.5px;overflow:hidden;isolation:isolate;width:100%;max-width:300px}
+.glow-wrap::before{
+  content:"";position:absolute;inset:-60%;z-index:-1;
+  background:conic-gradient(from 0deg,transparent 0 48%,#4aa8ff 62%,#fff 70%,transparent 80% 100%);
+  animation:spin 4.5s linear infinite;
+}
+[data-theme="dark"] .glow-wrap::before{
+  background:conic-gradient(from 0deg,transparent 0 48%,var(--accent) 62%,#fff 70%,transparent 80% 100%);
+}
+.glow-wrap__in{border-radius:calc(var(--r-m) - 2px);background:var(--paper-2);padding:22px;text-align:center}
+.glow-wrap__in b{display:block;font-size:15px;letter-spacing:-.01em;margin-bottom:4px}
+.glow-wrap__in span{font-size:12px;color:var(--ink-3)}
+@keyframes spin{to{transform:rotate(1turn)}}
+
+/* ---- C4 磁吸按钮 ---- */
+.magnet{
+  position:relative;overflow:hidden;height:52px;padding:0 32px;border-radius:var(--r-pill);
+  background:var(--ink);color:var(--paper);font-size:14px;font-weight:600;
+  transform:translate(var(--tx,0),var(--ty,0));
+  transition:transform var(--t-3) var(--spring),box-shadow var(--t-2) var(--ease);
+  box-shadow:0 12px 30px -16px rgba(0,0,0,.6);
+}
+.magnet span{position:relative;z-index:2;display:inline-block;pointer-events:none}
+.magnet::after{
+  content:"";position:absolute;inset:0;z-index:1;
+  background:linear-gradient(110deg,transparent 20%,rgba(255,255,255,.28) 45%,transparent 70%);
+  transform:translateX(-120%);transition:transform var(--t-4) var(--ease-out);
+}
+.magnet:hover::after{transform:translateX(120%)}
+
+/* ---- C5 数字增长 ---- */
+.stat-row{display:flex;gap:34px;flex-wrap:wrap;justify-content:center;text-align:center}
+.stat b{display:block;font-size:34px;line-height:1.1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.stat span{display:block;font-size:11px;color:var(--ink-3);margin-top:4px;letter-spacing:.04em}
+.stat em{font-style:normal;font-size:16px;color:var(--ink-3)}
+
+/* ---- C6 滚动揭示 ---- */
+.reveal-stack{display:grid;gap:9px;width:100%;max-width:320px}
+.rv{
+  opacity:0;transform:translateY(14px);
+  transition:opacity var(--t-4) var(--ease-out),transform var(--t-4) var(--ease-out);
+  transition-delay:var(--d,0ms);
+  padding:11px 14px;border-radius:var(--r-s);background:var(--paper-2);border:1px solid var(--line);
+  font-size:12.5px;color:var(--ink-2);display:flex;align-items:center;gap:9px;
+}
+.rv.in{opacity:1;transform:none}
+.rv i{width:6px;height:6px;border-radius:50%;background:var(--accent);flex:none}
+
+/* ---- C7 手风琴 ---- */
+.acc{width:100%;max-width:360px;display:grid;gap:8px}
+.acc__item{border:1px solid var(--line);border-radius:var(--r-s);background:var(--paper-2);overflow:hidden}
+.acc__btn{
+  width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 14px;font-size:12.5px;font-weight:600;text-align:left;
+}
+.acc__sign{width:16px;height:16px;flex:none;position:relative}
+.acc__sign::before,.acc__sign::after{content:"";position:absolute;background:var(--ink-3);transition:transform var(--t-3) var(--ease),opacity var(--t-3) var(--ease)}
+.acc__sign::before{left:0;top:7px;width:16px;height:2px}
+.acc__sign::after{left:7px;top:0;width:2px;height:16px}
+.acc__item.on .acc__sign::after{transform:scaleY(0);opacity:0}
+.acc__item.on .acc__sign::before{background:var(--accent)}
+.acc__p{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--t-3) var(--ease)}
+.acc__item.on .acc__p{grid-template-rows:1fr}
+.acc__p>div{overflow:hidden}
+.acc__p p{padding:0 14px 13px;font-size:12px;color:var(--ink-3);line-height:1.65}
+
+/* ---- C8 分段切换 ---- */
+.seg{width:100%;max-width:300px}
+.seg__bar{position:relative;display:flex;padding:3px;border-radius:var(--r-pill);background:var(--paper-2);border:1px solid var(--line)}
+.seg__thumb{position:absolute;top:3px;left:3px;height:calc(100% - 6px);border-radius:var(--r-pill);background:var(--accent);transition:transform var(--t-3) var(--ease),width var(--t-3) var(--ease)}
+.seg__b{position:relative;z-index:1;flex:1;height:30px;font-size:11.5px;font-weight:500;color:var(--ink-2);transition:color var(--t-2) var(--ease)}
+.seg__b.on{color:#fff}
+.seg__panel{margin-top:14px;padding:16px;border-radius:var(--r-s);background:var(--paper-2);border:1px solid var(--line);font-size:12.5px;color:var(--ink-2);min-height:76px;line-height:1.6}
+
+/* ---- C9 Toast ---- */
+.toast-demo{display:grid;gap:10px;justify-items:center}
+.toast{
+  display:flex;align-items:center;gap:9px;padding:10px 16px;border-radius:var(--r-pill);
+  background:var(--ink);color:var(--paper);font-size:12.5px;
+  box-shadow:var(--sh-2);
+  animation:toastIn var(--t-3) var(--ease-out);
+}
+.toast i{width:6px;height:6px;border-radius:50%;background:#3ddc9a}
+.toast.out{animation:toastOut var(--t-2) var(--ease) forwards}
+@keyframes toastIn{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateY(-8px) scale(.98)}}
+
+/* ---- C10 骨架屏 ---- */
+.sk{width:100%;max-width:300px}
+.sk__card{display:flex;gap:12px;align-items:flex-start}
+.sk__avatar{width:42px;height:42px;border-radius:50%;flex:none;background:var(--paper-3);border:1px solid var(--line-soft)}
+.sk__lines{flex:1;display:grid;gap:8px}
+.sk__line{height:10px;border-radius:6px;background:var(--paper-3);border:1px solid var(--line-soft)}
+.sk__line.w80{width:80%}
+.sk__line.w60{width:60%}
+.shimmer{position:relative;overflow:hidden}
+.shimmer::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--paper) 75%,transparent),transparent);
+  transform:translateX(-100%);animation:sh 1.4s infinite;
+}
+@keyframes sh{to{transform:translateX(100%)}}
+
+/* ---- C11 跑马灯 ---- */
+.mq{width:100%;overflow:hidden;
+  mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.mq__track{display:flex;gap:10px;width:max-content;animation:mq 18s linear infinite}
+.mq:hover .mq__track{animation-play-state:paused}
+.mq__item{
+  flex:none;padding:9px 16px;border-radius:var(--r-pill);border:1px solid var(--line);
+  background:var(--paper-2);font-size:12px;color:var(--ink-2);white-space:nowrap;
+}
+@keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ---- C12 Dialog ---- */
+dialog{
+  border:0;padding:0;background:transparent;max-width:none;max-height:none;overflow:visible;
+}
+dialog::backdrop{background:rgba(0,0,0,.42);backdrop-filter:blur(4px);animation:fadeIn var(--t-2) var(--ease)}
+.dlg{
+  width:min(360px,calc(100vw - 48px));border-radius:var(--r-m);background:var(--paper);
+  border:1px solid var(--line);box-shadow:var(--sh-2);padding:24px;
+  animation:dlgIn var(--t-3) var(--ease-out);
+}
+[data-theme="dark"] .dlg{background:var(--paper-2)}
+.dlg h5{font-size:16px;margin-bottom:6px;letter-spacing:-.02em}
+.dlg p{font-size:12.5px;color:var(--ink-3);line-height:1.65;margin-bottom:18px}
+.dlg__acts{display:flex;gap:8px;justify-content:flex-end}
+@keyframes dlgIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+/* ---- C13 逐词 ---- */
+.words{width:100%;max-width:340px;text-align:center}
+.words b{display:block;font-size:19px;line-height:1.45;letter-spacing:-.02em}
+.words .w{display:inline-block;opacity:.12;transform:translateY(6px);animation:wIn var(--t-4) var(--ease-out) forwards;animation-delay:var(--d)}
+.words .w.hl{
+  background:var(--brand-grad);-webkit-background-clip:text;background-clip:text;color:transparent;
+  font-weight:800;
+}
+@keyframes wIn{to{opacity:1;transform:none}}
+
+/* ============================================================
+   9. 资源索引
+   ============================================================ */
+.res-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.res{
+  display:flex;flex-direction:column;gap:8px;padding:20px;border-radius:var(--r-m);
+  border:1px solid var(--line);background:var(--paper-3);text-decoration:none;color:var(--ink);
+  transition:border-color var(--t-2) var(--ease),transform var(--t-2) var(--ease),box-shadow var(--t-2) var(--ease);
+}
+.res:hover{text-decoration:none;border-color:var(--accent-line);transform:translateY(-2px);box-shadow:var(--sh-1)}
+.res__top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.res__name{font-size:14px;font-weight:700;letter-spacing:-.01em}
+.res__arrow{width:16px;height:16px;color:var(--ink-3);transition:transform var(--t-2) var(--ease),color var(--t-2) var(--ease)}
+.res:hover .res__arrow{transform:translate(2px,-2px);color:var(--accent)}
+.res p{font-size:12.5px;color:var(--ink-3);line-height:1.65}
+.res__tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:2px}
+.res__tags i{font-style:normal;font-family:var(--font-mono);font-size:9.5px;letter-spacing:.04em;color:var(--ink-3);border:1px solid var(--line);border-radius:var(--r-pill);padding:2px 7px}
+.res-group{margin-top:clamp(32px,4vw,48px)}
+.res-group__hd{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.res-group__hd h3{font-size:14.5px;font-weight:700}
+.res-group__hd span{font-family:var(--font-mono);font-size:10px;color:var(--ink-3)}
+
+/* ============================================================
+   10. 页脚 + 收尾
+   ============================================================ */
+.foot{border-top:1px solid var(--line-soft);padding:48px 0 64px;background:var(--paper-2)}
+.foot__in{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start;justify-content:space-between}
+.foot p{font-size:12px;color:var(--ink-3);max-width:52ch;line-height:1.7}
+.foot__meta{display:flex;gap:16px;flex-wrap:wrap}
+.foot__meta span{font-family:var(--font-mono);font-size:10px;letter-spacing:.06em;color:var(--ink-3)}
+
+/* ============================================================
+   11. 响应式
+   ============================================================ */
+@media (max-width:860px){
+  .nav__links{display:none}
+  .tpl-row{grid-template-columns:1fr;gap:4px}
+  .hero h1{max-width:none}
+  .comp--wide .demo{padding:22px 16px}
+}
+@media (max-width:560px){
+  .wrap{padding-inline:18px}
+  .demo{padding:22px 14px;min-height:200px}
+  .stat-row{gap:22px}
+  .stat b{font-size:28px}
+  .space-row{grid-template-columns:52px 1fr 92px;gap:10px}
+  .space-row__val{font-size:9px}
+  .comp__note{display:none}
+}
+
+/* 无障碍：尊重系统减弱动效 */
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  .rv{opacity:1;transform:none}
+  .w{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<div id="prog" aria-hidden="true"></div>
+
+<header class="nav">
+  <div class="nav__in">
+    <a class="brand" href="#top"><span class="brand__dot"></span><span>HTML Design Kit</span></a>
+    <nav class="nav__links" aria-label="章节">
+      <a href="#foundation">设计依据</a>
+      <a href="#template">页面模板</a>
+      <a href="#components">动态组件</a>
+      <a href="#resources">资源索引</a>
+    </nav>
+    <button class="theme-btn" id="themeBtn" type="button" aria-label="切换深浅色">
+      <span class="theme-btn__ico" aria-hidden="true"></span><span id="themeTxt">深色</span>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ===================== 首屏 ===================== -->
+  <section class="hero">
+    <div class="hero__bg" aria-hidden="true"></div>
+    <div class="wrap">
+      <span class="eyebrow">Design basis · Template · Motion</span>
+      <h1>做 HTML 之前，<br>先把<em>依据</em>定下来。</h1>
+      <p class="hero__sub">
+        一页装齐：可复制的设计令牌（色板 / 字阶 / 8px 间距 / 层次 / 动效曲线）、一套页面区块节奏，
+        以及十三个能直接粘进单文件 HTML 的动态组件。零依赖、零构建，原生 CSS 与 JavaScript。
+      </p>
+      <div class="hero__acts">
+        <a class="btn btn--primary" href="#foundation">看设计依据 <span aria-hidden="true">↓</span></a>
+        <a class="btn btn--ghost" href="#components">看动态组件</a>
+      </div>
+      <div class="hero__meta">
+        <span class="chip"><i></i><span>单文件 · 无框架</span></span>
+        <span class="chip"><i></i><span>13 个组件</span></span>
+        <span class="chip"><i></i><span>深浅双主题</span></span>
+        <span class="chip"><i></i><span>支持 reduced-motion</span></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 01 设计依据 ===================== -->
+  <section class="sec" id="foundation">
+    <div class="wrap">
+      <div class="sec__head reveal-none">
+        <span class="sec__idx">01 / FOUNDATION</span>
+        <h2>设计依据：六个必须先定下来的量</h2>
+        <p class="lead">
+          设计系统分五层——令牌、基元、组件、模式、文档。令牌错了，后面每一层都在继承错误。
+          下面六个值就是这一页的全部依据，页面里所有样式都从它们推导。
+        </p>
+      </div>
+
+      <!-- 色板 -->
+      <div class="blk">
+        <div class="blk__t"><h3>1.1 颜色：三层令牌，语义层可整体换肤</h3><span class="mono">color</span></div>
+        <p class="blk__d">
+          原始层（50–900 阶梯）→ 语义层（background / text / border / accent）→ 组件层。
+          换主题只重映射语义层，组件不用动一行。深色模式请点右上角切换。
+        </p>
+        <div class="sw-grid">
+          <div class="sw">
+            <div class="sw__c" style="background:#f5f5f7"></div>
+            <div class="sw__m"><span class="sw__n">背景 / 浅</span><span class="sw__v">--paper-2 #f5f5f7</span><span class="sw__u">卡片、分段容器</span></div>
+          </div>
+          <div class="sw">
+            <div class="sw__c" style="background:#1d1d1f"></div>
+            <div class="sw__m"><span class="sw__n">文字 / 主</span><span class="sw__v">--ink #1d1d1f</span><span class="sw__u">正文、标题</span></div>
+          </div>
+          <div class="sw">
+            <div class="sw__c" style="background:#0071e3"></div>
+            <div class="sw__m"><span class="sw__n">强调 / 交互</span><span class="sw__v">--accent #0071e3</span><span class="sw__u">主按钮、链接、焦点环</span></div>
+          </div>
+          <div class="sw">
+            <div class="sw__c" style="background:#86868b"></div>
+            <div class="sw__m"><span class="sw__n">文字 / 次</span><span class="sw__v">--ink-3 #86868b</span><span class="sw__u">说明、元信息</span></div>
+          </div>
+          <div class="sw">
+            <div class="sw__c" style="background:rgba(0,0,0,.10)"></div>
+            <div class="sw__m"><span class="sw__n">描边 / 常规</span><span class="sw__v">--line 10% #000</span><span class="sw__u">卡片、分割线</span></div>
+          </div>
+          <div class="sw">
+            <div class="sw__c" style="background:#0f8a5f"></div>
+            <div class="sw__m"><span class="sw__n">状态 / 成功</span><span class="sw__v">--ok #0f8a5f</span><span class="sw__u">成功、在线、通过</span></div>
+          </div>
+        </div>
+        <p class="blk__d" style="margin-top:16px;margin-bottom:0">
+          规则：正文对比度 ≥ 4.5:1，大字与图标 ≥ 3:1；一个页面只留一个强调色，状态色不做装饰用；
+          大面积色块只用于分区节奏，不用于文字底色。
+        </p>
+      </div>
+
+      <!-- 间距 -->
+      <div class="blk">
+        <div class="blk__t"><h3>1.2 间距：4/8 基准，组件间距与布局间距分开</h3><span class="mono">space</span></div>
+        <p class="blk__d">内部（padding / gap）用 4–24，页面节奏用 32–96。不要把间距当自由参数，只有光学校正允许破例 1–2px。</p>
+        <div class="space-list">
+          <div class="space-row"><span class="space-row__lbl">space-1</span><span class="space-row__bar" style="width:8%"></span><span class="space-row__val">4px · 图标间隙</span></div>
+          <div class="space-row"><span class="space-row__lbl">space-3</span><span class="space-row__bar" style="width:16%"></span><span class="space-row__val">12px · 按钮内边距</span></div>
+          <div class="space-row"><span class="space-row__lbl">space-4</span><span class="space-row__bar" style="width:22%"></span><span class="space-row__val">16px · 默认块间距</span></div>
+          <div class="space-row"><span class="space-row__lbl">space-6</span><span class="space-row__bar" style="width:33%"></span><span class="space-row__val">24px · 卡片内边距</span></div>
+          <div class="space-row"><span class="space-row__lbl">space-8</span><span class="space-row__bar" style="width:44%"></span><span class="space-row__val">32px · 区块内间距</span></div>
+          <div class="space-row"><span class="space-row__lbl">space-12</span><span class="space-row__bar" style="width:62%"></span><span class="space-row__val">48px · 子区块</span></div>
+          <div class="space-row"><span class="space-row__lbl">space-16</span><span class="space-row__bar" style="width:78%"></span><span class="space-row__val">64px · 移动端分区</span></div>
+          <div class="space-row"><span class="space-row__lbl">space-24</span><span class="space-row__bar" style="width:100%"></span><span class="space-row__val">96px · 桌面分区</span></div>
+        </div>
+      </div>
+
+      <!-- 字阶 -->
+      <div class="blk">
+        <div class="blk__t"><h3>1.3 字阶：1.25 比例 + clamp 流体缩放</h3><span class="mono">type</span></div>
+        <p class="blk__d">
+          16px 为基准，按 1.25 逐级上推；标题用 clamp 做流体，不在断点处跳变。
+          行高随字号收紧：大字 1.05–1.15，正文 1.6–1.75。中文正文一行控制在 32–40 字。
+        </p>
+        <div class="type-spec">
+          <div class="type-row"><span class="mono">74 / 900</span><span class="type-row__txt" style="font-size:clamp(38px,5.4vw,56px);line-height:1.05;font-weight:900">标题要敢大</span></div>
+          <div class="type-row"><span class="mono">40 / 800</span><span class="type-row__txt" style="font-size:clamp(26px,3vw,36px);line-height:1.12;font-weight:800">区块标题</span></div>
+          <div class="type-row"><span class="mono">25 / 700</span><span class="type-row__txt" style="font-size:25px;font-weight:700">卡片或小节标题</span></div>
+          <div class="type-row"><span class="mono">16 / 400</span><span class="type-row__txt" style="font-size:16px;color:var(--ink-2);line-height:1.7">正文十六像素是网页的常识，别为了"精致"缩到十四。中文行高 1.7，英文 1.6。</span></div>
+          <div class="type-row"><span class="mono">13 / 400</span><span class="type-row__txt" style="font-size:13px;color:var(--ink-3)">辅助说明：只做补充，不承载关键信息。</span></div>
+        </div>
+      </div>
+
+      <!-- 圆角 / 层次 -->
+      <div class="blk">
+        <div class="blk__t"><h3>1.4 层次：一层描边，一层柔影，克制使用</h3><span class="mono">elevation</span></div>
+        <p class="blk__d">苹果式层级主要靠"面"的切换和背景模糊，而不是堆阴影。整页最多两种阴影：贴地柔影与浮层大影。</p>
+        <div class="layer-grid">
+          <div class="layer">
+            <div class="layer__demo"></div>
+            <h4>平面 / 描边</h4>
+            <p>1px 描边 + 无阴影。卡片、表格、分区的默认态，占全页 80%。</p>
+          </div>
+          <div class="layer">
+            <div class="layer__demo layer__demo--sh"></div>
+            <h4>贴地 / 柔影</h4>
+            <p>悬停与轻微抬起。<code>0 10px 30px -18px</code>，负扩散避免"发灰"。</p>
+          </div>
+          <div class="layer">
+            <div class="layer__demo layer__demo--blur"></div>
+            <h4>磨砂 / 浮层</h4>
+            <p>导航、抽屉、弹窗。半透明底 + <code>backdrop-filter</code>，传达"浮在内容之上"。</p>
+          </div>
+        </div>
+        <p class="blk__d" style="margin-top:14px;margin-bottom:0">
+          圆角只用四档：6 / 10 / 16 / 22，胶囊 999。同级元素圆角必须一致，嵌套时内层 = 外层 − 间距。
+        </p>
+      </div>
+
+      <!-- 动效 -->
+      <div class="blk">
+        <div class="blk__t"><h3>1.5 动效：只回答"发生了什么"，不表演</h3><span class="mono">motion</span></div>
+        <p class="blk__d">时长与曲线固定成令牌，不要在组件里写裸数值。入场用 ease-out，离场更快，交互反馈最短。</p>
+        <div class="rule-grid">
+          <div class="rule"><span class="rule__n">140ms</span><h4>即时反馈</h4><p>hover 变色、按下、焦点环。超过 200ms 就会被感知成"卡"。</p></div>
+          <div class="rule"><span class="rule__n">220ms</span><h4>状态切换</h4><p>展开、切页、主题切换。配合 <code>cubic-bezier(.2,.7,.3,1)</code>。</p></div>
+          <div class="rule"><span class="rule__n">380ms</span><h4>元素进出</h4><p>弹窗、Toast、卡片浮现。位移不超过 16px，缩放不低于 0.96。</p></div>
+          <div class="rule"><span class="rule__n">600ms</span><h4>叙事动效</h4><p>滚动揭示、逐词显现。只出现一次，且必须能被 reduced-motion 关掉。</p></div>
+        </div>
+      </div>
+
+      <!-- 栅格 -->
+      <div class="blk">
+        <div class="blk__t"><h3>1.6 栅格与容器：先定宽度，再谈留白</h3><span class="mono">layout</span></div>
+        <div class="layer-grid">
+          <div class="layer"><h4 style="margin-bottom:8px">容器</h4><p>正文容器 1120px，长文 65ch（约 720px），表单 320–480px。全宽几乎永远不是正确答案。</p></div>
+          <div class="layer"><h4 style="margin-bottom:8px">栅格</h4><p>12 列 / 24px 槽宽；卡片区直接用 <code>auto-fit + minmax(280px,1fr)</code>，少写断点。</p></div>
+          <div class="layer"><h4 style="margin-bottom:8px">断点</h4><p>560 / 860 / 1120 三档足够。先保手机，再放大，不为每个设备写一套。</p></div>
+          <div class="layer"><h4 style="margin-bottom:8px">触控</h4><p>可点区域 ≥ 44×44；移动端正文 ≥ 15px；导航吸顶用 sticky，不用 fixed。</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 02 页面模板 ===================== -->
+  <section class="sec" id="template">
+    <div class="wrap">
+      <div class="sec__head">
+        <span class="sec__idx">02 / TEMPLATE</span>
+        <h2>页面模板：六个区块的节奏，比花哨的配图重要</h2>
+        <p class="lead">
+          大多数落地页只需要一条线：先说清是什么，再给证据，最后给一个低门槛动作。
+          下面这套骨架可以先复制结构，再往里填内容——顺序对了，页面就已经成立一半。
+        </p>
+      </div>
+
+      <div class="wire" aria-label="页面结构示意">
+        <div class="wire__hero">
+          <b>Hero · 一句话主张 + 一个主按钮</b>
+          <span>副标题两行以内，右侧或下方放产品实拍 / 界面截图</span>
+        </div>
+        <div class="wire__row">
+          <div class="wire__box"><span class="wire__lbl">Feature 01<br>一个能力</span></div>
+          <div class="wire__box"><span class="wire__lbl">Feature 02<br>一个能力</span></div>
+          <div class="wire__box"><span class="wire__lbl">Feature 03<br>一个能力</span></div>
+        </div>
+        <div class="wire__bar"><span class="wire__lbl">Proof · 数据、客户 Logo、评价</span><span class="wire__dots"><i></i><i></i><i></i></span></div>
+        <div class="wire__row">
+          <div class="wire__box"><span class="wire__lbl">Plan A</span></div>
+          <div class="wire__box wire__box--accent"><span class="wire__lbl">Plan B · 推荐</span></div>
+          <div class="wire__box"><span class="wire__lbl">Plan C</span></div>
+        </div>
+        <div class="wire__bar"><span class="wire__lbl">FAQ · 3–5 个真实疑问</span><span class="wire__dots"><i></i><i></i><i></i></span></div>
+        <div class="wire__bar" style="background:var(--ink);border-color:var(--ink)"><span class="wire__lbl" style="color:var(--paper)">CTA · 再来一次同一个动作</span><span class="wire__lbl" style="color:var(--paper)">→</span></div>
+      </div>
+
+      <div class="tpl-table">
+        <div class="tpl-row tpl-row--h"><span class="mono">区块</span><span class="mono">作用</span><span class="mono">关键约束</span></div>
+        <div class="tpl-row"><span class="tpl-row__k"><span>Hero 首屏</span></span><span class="tpl-row__v"><span>3 秒内讲清"这是什么、给谁、解决了什么"</span></span><span class="tpl-row__m"><span>标题 ≤ 2 行，主按钮唯一</span></span></div>
+        <div class="tpl-row"><span class="tpl-row__k"><span>Features 能力</span></span><span class="tpl-row__v"><span>把抽象的卖点落到可看见的界面或结果</span></span><span class="tpl-row__m"><span>3 或 6 个，等宽栅格</span></span></div>
+        <div class="tpl-row"><span class="tpl-row__k"><span>Proof 证据</span></span><span class="tpl-row__v"><span>降低怀疑成本：数字、Logo、真实评价</span></span><span class="tpl-row__m"><span>数字要可核验，别写虚数</span></span></div>
+        <div class="tpl-row"><span class="tpl-row__k"><span>Pricing 价格</span></span><span class="tpl-row__v"><span>给出选择，而不是逼单</span></span><span class="tpl-row__m"><span>三档，中间档视觉加重</span></span></div>
+        <div class="tpl-row"><span class="tpl-row__k"><span>FAQ 答疑</span></span><span class="tpl-row__v"><span>处理最后三个犹豫点，顺便做长尾关键词</span></span><span class="tpl-row__m"><span>默认展开第一条，其余收起</span></span></div>
+        <div class="tpl-row"><span class="tpl-row__k"><span>CTA 收尾</span></span><span class="tpl-row__v"><span>全文只保留同一句动作，别换动词</span></span><span class="tpl-row__m"><span>深色反白区块，与上方切面</span></span></div>
+      </div>
+
+      <p class="blk__d" style="margin-top:16px;margin-bottom:0">
+        留白依据：每个分区上下各留 96px（移动端 64px），区块内元素间距 24px，组内 8–12px。
+        分区之间用背景色交替来分隔，比加分割线更安静。
+      </p>
+    </div>
+  </section>
+
+  <!-- ===================== 03 动态组件 ===================== -->
+  <section class="sec" id="components">
+    <div class="wrap">
+      <div class="sec__head">
+        <span class="sec__idx">03 / COMPONENTS</span>
+        <h2>十三个可直接复制的动态组件</h2>
+        <p class="lead">
+          全部为原生 CSS + JavaScript，不依赖 React、Tailwind 或任何构建工具。
+          每个卡片都能展开源码，点"复制代码"直接粘进你的单文件 HTML。
+        </p>
+      </div>
+
+      <div class="comp-grid">
+
+        <!-- C1 -->
+        <article class="comp">
+          <div class="comp__hd">
+            <div class="comp__ttl"><h4>聚光卡片</h4><span class="comp__tag">hover</span></div>
+          </div>
+          <div class="demo" data-spot>
+            <div class="spot">
+              <div class="spot__glow"></div>
+              <span class="spot__eyebrow">Spotlight</span>
+              <h5><span>鼠标到哪里，光就跟到哪里</span></h5>
+              <p><span>卡片内部用一层指向光标的径向渐变，鼠标移出即淡出。不需要额外 DOM，也不掉帧。</span></p>
+              <span class="spot__link"><span>了解实现</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span>
+            </div>
+          </div>
+          <div class="comp__ft">
+            <span class="comp__note">最克制的"高级感"，适合功能卡与定价卡。</span>
+            <button class="mini-btn" type="button" data-toggle-code>查看代码</button>
+            <button class="mini-btn" type="button" data-copy>复制代码</button>
+          </div>
+          <div class="code"><pre><code>&lt;div class="spot" data-spot&gt;
+  &lt;div class="spot__glow"&gt;&lt;/div&gt;
+  &lt;span&gt;标题&lt;/span&gt;
+&lt;/div&gt;
+
+&lt;style&gt;
+.spot{position:relative;overflow:hidden;isolation:isolate;
+  background:var(--paper-2);border:1px solid var(--line);
+  border-radius:16px;padding:22px}
+.spot__glow{position:absolute;inset:0;z-index:-1;opacity:0;
+  transition:opacity .38s ease;
+  background:radial-gradient(240px 240px at var(--mx,50%) var(--my,50%),
+    var(--accent-soft),transparent 72%)}
+.spot:hover .spot__glow{opacity:1}
+&lt;/style&gt;
+
+&lt;script&gt;
+document.querySelectorAll('[data-spot]').forEach(el=&gt;{
+  el.addEventListener('pointermove',e=&gt;{
+    const r = el.getBoundingClientRect();
+    el.style.setProperty('--mx',(e.clientX-r.left)+'px');
+    el.style.setProperty('--my',(e.clientY-r.top)+'px');
+  });
+});
+&lt;/script&gt;</code></pre></div>
+        </article>
+
+        <!-- C2 -->
+        <article class="comp">
+          <div class="comp__hd">
+            <div class="comp__ttl"><h4>3D 倾斜卡</h4><span class="comp__tag">perspective</span></div>
+          </div>
+          <div class="demo">
+            <div class="tilt" data-tilt>
+              <div class="tilt__in">
+                <span class="tilt__badge">TILT</span>
+                <h5><span>随光标轻微转动的卡片</span></h5>
+                <p><span>最大 12 度，位移不超过几十像素。</span></p>
+              </div>
+            </div>
+          </div>
+          <div class="comp__ft">
+            <span class="comp__note">适合产品图、会员卡。角度超过 15° 就变成玩具。</span>
+            <button class="mini-btn" type="button" data-toggle-code>查看代码</button>
+            <button class="mini-btn" type="button" data-copy>复制代码</button>
+          </div>
+          <div class="code"><pre><code>&lt;div class="tilt" data-tilt&gt;
+  &lt;div class="tilt__in"&gt;内容&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;style&gt;
+.tilt{perspective:900px}
+.tilt__in{border-radius:16px;padding:24px;background:var(--paper-2);
+  transform-style:preserve-3d;will-change:transform;
+  transition:transform .38s cubic-bezier(.16,1,.3,1)}
+&lt;/style&gt;
+
+&lt;script&gt;
+document.querySelectorAll('[data-tilt]').forEach(el=&gt;{
+  const inner = el.querySelector('.tilt__in');
+  el.addEventListener('pointermove',e=&gt;{
+    const r = el.getBoundingClientRect();
+    const x = (e.clientX-r.left)/r.width - .5;
+    const y = (e.clientY-r.top)/r.height - .5;
+    inner.style.transform =
+      `rotateY(${x*12}deg) rotateX(${-y*12}deg)`;
+  });
+  el.addEventListener('pointerleave',()=&gt;{ inner.style.transform='none'; });
+});
+&lt;/script&gt;</code></pre></div>
+        </article>
+
+        <!-- C3 -->
+        <article class="comp">
+          <div class="comp__hd">
+            <div class="comp__ttl"><h4>流光边框</h4><span class="comp__tag">conic</span></div>
+          </div>
+          <div class="demo">
+            <div class="glow-wrap">
+              <div class="glow-wrap__in">
+                <b><span>持续流动的描边</span></b>
+                <span>用 conic-gradient 旋转，1.5px 的厚度</span>
+              </div>
+            </div>
+          </div>
+          <div class="comp__ft">
+            <span class="comp__note">一个页面只放一个，放多了整屏都在动。</span>
+            <button class="mini-btn" type="button" data-toggle-code>查看代码</button>
+            <button class="mini-btn" type="button" data-copy>复制代码</button>
+          </div>
+          <div class="code"><pre><code>&lt;div class="glow"&gt;&lt;div class="glow__in"&gt;内容&lt;/div&gt;&lt;/div&gt;
+
+&lt;style&gt;
+.glow{position:relative;padding:1.5px;border-radius:16px;
+  overflow:hidden;isolation:isolate}
+.glow::before{content:"";position:absolute;inset:-60%;z-index:-1;
+  background:conic-gradient(from 0deg,
+    transparent 0 48%,#4aa8ff 62%,#fff 70%,transparent 80%);
+  animation:spin 4.5s linear infinite}
+.glow__in{border-radius:14px;background:var(--paper-2);padding:22px}
+@keyframes spin{to{transform:rotate(1turn)}}
+&lt;/style&gt;</code></pre></div>
+        </article>
+
+        <!-- C4 -->
+        <article class="comp">
+          <div class="comp__hd">
+            <div class="comp__ttl"><h4>磁吸按钮</h4><span class="comp__tag">micro</span></div>
+          </div>
+          <div class="demo">
+            <button class="magnet" type="button" data-magnet><span>靠近我试试</span></button>
+          </div>
+          <div class="comp__ft">
+            <span class="comp__note">位移控制在 5px 内，配一次高光扫过。</span>
+            <button class="mini-btn" type="button" data-toggle-code>查看代码</button>
+            <button class="mini-btn" type="button" data-copy>复制代码</button>
+          </div>
+          <div class="code"><pre><code>&lt;button class="magnet" data-magnet&gt;&lt;span&gt;主按钮&lt;/span&gt;&lt;/button&gt;
+
+&lt;style&gt;
+.magnet{position:relative;overflow:hidden;height:52px;padding:0 32px;
+  border:0;border-radius:999px;background:var(--ink);color:var(--paper);
+  transform:translate(var(--tx,0),var(--ty,0));
+  transition:transform .38s cubic-bezier(.34,1.56,.64,1)}
+.magnet::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(110deg,transparent 20%,
+    rgba(255,255,255,.28) 45%,transparent 70%);
+  transform:translateX(-120%);transition:transform .6s ease-out}
+.magnet:hover::after{transform:translateX(120%)}
+&lt;/style&gt;
+
+&lt;script&gt;
+document.querySelectorAll('[data-magnet]').forEach(el=&gt;{
+  el.addEventListener('pointermove',e=&gt;{
+    const r = el.getBoundingClientRect();
+    el.style.setProperty('--tx',
+      ((e.clientX-r.left-r.width/2)/(r.width/2)*5)+'px');
+    el.style.setProperty('--ty',
+      ((e.clientY-r.top-r.height/2)/(r.height/2)*4)+'px');
+  });
+  el.addEventListener('pointerleave',()=&gt;{
+    el.style.setProperty('--tx','0px');
+    el.style.setProperty('--ty','0px');
+  });
+});
+&lt;/script&gt;</code></pre></div>
+        </article>
+
+        <!-- C5 -->
+        <article class="comp">
+          <div class="comp__hd">
+            <div class="comp__ttl"><h4>数字增长</h4><span class="comp__tag">observer</span></div>
+          </div>
+          <div class="demo">
+            <div class="stat-row">
+              <div class="stat"><b data-count="128" data-dec="0">0</b><span>组件数量</span></div>
+              <div class="stat"><b data-count="99.2" data-dec="1">0</b><em>%</em><span>可用性</span></div>
+              <div class="stat"><b data-count="4.8" data-dec="1">0</b><span>平均评分</span></div>
+            </div>
+          </div>
+          <div class="comp__ft">
+            <span class="comp__note">进入视口才跑，只跑一次。</span>
+            <button class="mini-btn" type="button" data-replay>重播</button>
+            <button class="mini-btn" type="button" data-toggle-code>查看代码</button>
+            <button class="mini-btn" type="button" data-copy>复制代码</button>
+          </div>
+          <div class="code"><pre><code>&lt;b data-count="128"&gt;0&lt;/b&gt;
+
+&lt;script&gt;
+const io = new IntersectionObserver(es=&gt;{
+  es.forEach(en=&gt;{
+    if(!en.isIntersecting) return;
+    const el = en.target, target = +el.dataset.count;
+    let t0 = performance.now();
+    (function tick(now){
+      const p = Math.min(1,(now-t0)/1200);
+      el.textContent = (target*(1-Math.pow(1-p,3))).toFixed(0);
+      if(p&lt;1) requestAnimationFrame(tick);
+    })(t0);
+    io.unobserve(el);
+  });
+},{threshold:.4});
+document.querySelectorAll('[data-count]').forEach(el=&gt;io.observe(el));
+&lt;/script&gt;</code></pre></div>
+        </article>
+
+        <!-- C6 -->
+        <article class="comp">
+          <div class="comp__hd">
+            <div class="comp__ttl"><h4>滚动揭示</h4><span class="comp__tag">stagger</span></div>
+          </div>
+          <div class="demo">
+            <div class="reveal-stack">
+              <div class="rv" style="--d:0ms"><i></i><span>第一条：先出现</span></div>
+              <div class="rv" style="--d:90ms"><i></i><span>第二条：错开 90ms</span></div>
+              <div class="rv" style="--d:180ms"><i></i><span>第三条：递进但要短</span></div>
+            </div>
+          </div>
+          <div class="comp__ft">
+            <span class="comp__note">总时长别超过 600ms，否则等待感明显。</span>
+            <button class="mini-btn" type="button" data-toggle-code>查看代码</button>
+            <button class="mini-btn" type="button" data-copy>复制代码</button>
+          </div>
+          <div class="code"><pre><code>&lt;div class="rv" style="--d:0ms"&gt;第一条&lt;/div&gt;
+&lt;div class="rv" style="--d:90ms"&gt;第二条&lt;/div&gt;
+
+&lt;style&gt;
+.rv{opacity:0;transform:translateY(14px);
+  transition:opacity .6s cubic-bezier(.16,1,.3,1),
+             transform .6s cubic-bezier(.16,1,.3,1);
+  transition-delay:var(--d,0ms)}
+.rv.in{opacity:1;transform:none}
+&lt;/style&gt;
+
+&lt;script&gt;
+const io = new IntersectionObserver(es=&gt;{
+  es.forEach(en=&gt;{ if(en.isIntersecting) en.target.classList.add('in'); });
+},{threshold:.3});
+document.querySelectorAll('.rv').forEach(el=&gt;io.observe(el));
+&lt;/script&gt;</code></pre></div>
+        </article>
+
+        <!-- C7 -->
+        <article class="comp">
+          <div class="comp__hd">
+            <div class="comp__ttl"><h4>手风琴</h4><span class="comp__tag">grid-rows</span></div>
+          </div>
+          <div class="demo">
+            <div class="acc">
+              <div class="acc__item on">
+                <button class="acc__btn" type="button" aria-expanded="true"><span>为什么不用 max-height？</span><span class="acc__sign"></span></button>
+                <div class="acc__p"><div><p>max-height 要猜一个值，内容变高就露馅。用 grid-template-rows 从 0fr 到 1fr，高度自动，动画也顺。</p></div></div>
+              </div>
+              <div class="acc__item">
+                <button class="acc__btn" type="button" aria-expanded="false"><span>可以同时展开多条吗？</span><span class="acc__sign"></span></button>
+                <div class="acc__p"><div><p>把 JS 里的"先关闭全部"去掉即可，但要同步更新 aria-expanded。</p></div></div>
+              </div>
+              <div class="acc__item">
+                <button class="acc__btn" type="button" aria-expanded="false"><span>无障碍要注意什么？</span><span class="acc__sign"></span></button>
+                <div class="acc__p"><div><p>用 button 而不是 div，带 aria-expanded，键盘 Enter / Space 原生可用。</p></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="comp__ft">
+            <span class="comp__note">FAQ 的标准解法，高度自适应。</span>
+            <button class="mini-btn" type="button" data-toggle-code>查看代码</button>
+            <button class="mini-btn" type="button" data-copy>复制代码</button>
+          </div>
+          <div class="code"><pre><code>&lt;div class="acc__item"&gt;
+  &lt;button class="acc__btn" aria-expanded="false"&gt;
+    &lt;span&gt;问题&lt;/span&gt;&lt;span class="acc__sign"&gt;&lt;/span&gt;
+  &lt;/button&gt;
+  &lt;div class="acc__p"&gt;&lt;div&gt;&lt;p&gt;答案&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;style&gt;
+.acc__p{display:grid;grid-template-rows:0fr;
+  transition:grid-template-rows .38s ease}
+.acc__p&gt;div{overflow:hidden}
+.acc__item.on .acc__p{grid-template-rows:1fr}
+&lt;/style&gt;
+
+&lt;script&gt;
+document.querySelectorAll('.acc').forEach(acc=&gt;{
+  acc.querySelectorAll('.acc__btn').forEach(btn=&gt;{
+    btn.addEventListener('click',()=&gt;{
+      const item = btn.closest('.acc__item');
+      const open = item.classList.contains('on');
+      acc.querySelectorAll('.acc__item').forEach(i=&gt;{
+        i.classList.remove('on');
+        i.querySelector('.acc__btn').setAttribute('aria-expanded','false');
+      });
+      if(!open){ item.classList.add('on');
+        btn.setAttribute('aria-expanded','true'); }
+    });
+  });
+});
+&lt;/script&gt;</code></pre></div>
+        </article>
+
+        <!-- C8 -->
+        <article class="comp">
+          <div class="comp__hd">
+            <div class="comp__ttl"><h4>分段切换</h4><span class="comp__tag">sliding</span></div>
+          </div>
+          <div class="demo" style="display:block">
+            <div class="seg" style="margin:0 auto">
+              <div class="seg__bar">
+                <div class="seg__thumb"></div>
+                <button class="seg__b on" type="button" data-panel="按月付：¥39 / 月，随时取消。">按月</button>
+                <button class="seg__b" type="button" data-panel="按年付：¥399 / 年，相当于省下两个月。">按年</button>
+              </div>
+              <div class="seg__panel">按月付：¥39 / 月，随时取消。</div>
+            </div>
+          </div>
+          <div class="comp__ft">
+            <span class="comp__note">滑块用一个绝对定位的 thumb 平移，不重排。</span>
+            <button class="mini-btn" type="button" data-toggle-code>查看代码</button>
+            <button class="mini-btn" type="button" data-copy>复制代码</button>
+          </div>
+          <div class="code"><pre><code>&lt;div class="seg__bar"&gt;
+  &lt;div class="seg__thumb"&gt;&lt;/div&gt;
+  &lt;button class="seg__b on"&gt;按月&lt;/button&gt;
+  &lt;button class="seg__b"&gt;按年&lt;/button&gt;
+&lt;/div&gt;
+
+&lt;style&gt;
+.seg__bar{position:relative;display:flex;padding:3px;
+  border-radius:999px;background:var(--paper-2)}
+.seg__thumb{position:absolute;top:3px;left:3px;
+  height:calc(100% - 6px);border-radius:999px;background:var(--accent);
+  transition:transform .38s ease,width .38s ease}
+.seg__b{position:relative;z-index:1;flex:1;height:30px;color:var(--ink-2)}
+.seg__b.on{color:#fff}
+&lt;/style&gt;
+
+&lt;script&gt;
+const btns=[...document.querySelectorAll('.seg__b')];
+const thumb=document.querySelector('.seg__thumb');
+function move(i){
+  const b=btns[i];
+  thumb.style.width=b.offsetWidth+'px';
+  thumb.style.transform='translateX('+(b.offsetLeft-3)+'px)';
+}
+btns.forEach((b,i)=&gt;b.addEventListener('click',()=&gt;{
+  btns.forEach(x=&gt;x.classList.remove('on'));
+  b.classList.add('on'); move(i);
+}));
+requestAnimationFrame(()=&gt;move(0));
+&lt;/script&gt;</code></pre></div>
+        </article>
+
+        <!-- C9 -->
+        <article class="comp">
+          <div class="comp__hd">
+            <div class="comp__ttl"><h4>Toast 通知</h4><span class="comp__tag">feedback</span></div>
+          </div>
+          <div class="demo" style="display:grid;place-items:center">
+            <div class="toast-demo">
+              <button class="mini-btn mini-btn--on" id="toastBtn" type="button" style="height:36px">保存一下</button>
+              <div id="toastHost" style="display:grid;gap:8px;justify-items:center;min-height:44px"></div>
+            </div>
+          </div>
+          <div class="comp__ft">
+            <span class="comp__note">1.8 秒自动消失，不阻断操作。</span>
+            <button class="mini-btn" type="button" data-toggle-code>查看代码</button>
+            <button class="mini-btn" type="button" data-copy>复制代码</button>
+          </div>
+          <div class="code"><pre><code>&lt;button id="toastBtn"&gt;保存&lt;/button&gt;
+&lt;div id="toastHost"&gt;&lt;/div&gt;
+
+&lt;style&gt;
+.toast{display:flex;align-items:center;gap:9px;
+  padding:10px 16px;border-radius:999px;
+  background:var(--ink);color:var(--paper);font-size:12.5px;
+  animation:toastIn .38s cubic-bezier(.16,1,.3,1)}
+.toast.out{animation:toastOut .22s ease forwards}
+@keyframes toastIn{from{opacity:0;transform:translateY(12px) scale(.96)}
+  to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateY(-8px) scale(.98)}}
+&lt;/style&gt;
+
+&lt;script&gt;
+toastBtn.addEventListener('click',()=&gt;{
+  const t=document.createElement('div');
+  t.className='toast'; t.textContent='已保存 · 刚刚';
+  toastHost.appendChild(t);
+  setTimeout(()=&gt;{ t.classList.add('out');
+    setTimeout(()=&gt;t.remove(),240); },1800);
+});
+&lt;/script&gt;</code></pre></div>
+        </article>
+
+        <!-- C10 -->
+        <article class="comp">
+          <div class="comp__hd">
+            <div class="comp__ttl"><h4>骨架屏</h4><span class="comp__tag">shimmer</span></div>
+          </div>
+          <div class="demo" style="display:block">
+            <div class="sk" id="skWrap" style="margin:0 auto">
+              <div class="sk__card">
+                <div class="sk__avatar shimmer"></div>
+                <div class="sk__lines">
+                  <div class="sk__line shimmer w80"></div>
+                  <div class="sk__line shimmer"></div>
+                  <div class="sk__line shimmer w60"></div>
+                </div>
+              </div>
+              <div class="sk__line shimmer" style="margin-top:14px;width:100%"></div>
+              <div class="sk__line shimmer w60" style="margin-top:8px"></div>
+            </div>
+          </div>
+          <div class="comp__ft">
+            <span class="comp__note">占位盒子与真实内容尺寸保持一致。</span>
+            <button class="mini-btn" id="skBtn" type="button">模拟加载完成</button>
+            <button class="mini-btn" type="button" data-toggle-code>查看代码</button>
+            <button class="mini-btn" type="button" data-copy>复制代码</button>
+          </div>
+          <div class="code"><pre><code>&lt;div class="sk__line shimmer"&gt;&lt;/div&gt;
+
+&lt;style&gt;
+.sk__line{height:10px;border-radius:6px;background:var(--paper-3)}
+.shimmer{position:relative;overflow:hidden}
+.shimmer::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,
+    color-mix(in srgb,var(--paper) 75%,transparent),transparent);
+  transform:translateX(-100%);animation:sh 1.4s infinite}
+@keyframes sh{to{transform:translateX(100%)}}
+&lt;/style&gt;</code></pre></div>
+        </article>
+
+        <!-- C11 -->
+        <article class="comp comp--wide">
+          <div class="comp__hd">
+            <div class="comp__ttl"><h4>无缝跑马灯</h4><span class="comp__tag">marquee</span></div>
+          </div>
+          <div class="demo">
+            <div class="mq">
+              <div class="mq__track">
+                <span class="mq__item">Ozon 运营</span><span class="mq__item">EAC 合规</span><span class="mq__item">FBO 仓配</span><span class="mq__item">HS 编码</span><span class="mq__item">1688 采购</span><span class="mq__item">灰关出运</span>
+                <span class="mq__item">Ozon 运营</span><span class="mq__item">EAC 合规</span><span class="mq__item">FBO 仓配</span><span class="mq__item">HS 编码</span><span class="mq__item">1688 采购</span><span class="mq__item">灰关出运</span>
+              </div>
+            </div>
+          </div>
+          <div class="comp__ft">
+            <span class="comp__note">内容复制一份，位移 -50% 即无缝；hover 暂停，两端做渐隐遮罩。</span>
+            <button class="mini-btn" type="button" data-toggle-code>查看代码</button>
+            <button class="mini-btn" type="button" data-copy>复制代码</button>
+          </div>
+          <div class="code"><pre><code>&lt;div class="mq"&gt;
+  &lt;div class="mq__track"&gt;
+    &lt;span class="mq__item"&gt;标签 A&lt;/span&gt;
+    &lt;span class="mq__item"&gt;标签 B&lt;/span&gt;
+    &lt;!-- 再复制一份同样的，用于无缝衔接 --&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;style&gt;
+.mq{overflow:hidden;
+  mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.mq__track{display:flex;gap:10px;width:max-content;
+  animation:mq 18s linear infinite}
+.mq:hover .mq__track{animation-play-state:paused}
+@keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+&lt;/style&gt;</code></pre></div>
+        </article>
+
+        <!-- C12 -->
+        <article class="comp">
+          <div class="comp__hd">
+            <div class="comp__ttl"><h4>模态对话框</h4><span class="comp__tag">dialog</span></div>
+          </div>
+          <div class="demo">
+            <button class="btn btn--primary" id="dlgOpen" type="button" style="height:40px;padding:0 20px;font-size:13px">打开对话框</button>
+            <dialog id="dlg" aria-label="删除确认">
+              <div class="dlg">
+                <h5><span>要删除这条记录吗？</span></h5>
+                <p><span>原生 dialog 自带焦点陷阱和 Esc 关闭，比手写 modal 稳。</span></p>
+                <div class="dlg__acts">
+                  <button class="mini-btn" id="dlgCancel" type="button">取消</button>
+                  <button class="mini-btn mini-btn--on" id="dlgOk" type="button">确认</button>
+                </div>
+              </div>
+            </dialog>
+          </div>
+          <div class="comp__ft">
+            <span class="comp__note">用 showModal()，遮罩用 ::backdrop。</span>
+            <button class="mini-btn" type="button" data-toggle-code>查看代码</button>
+            <button class="mini-btn" type="button" data-copy>复制代码</button>
+          </div>
+          <div class="code"><pre><code>&lt;button id="open"&gt;打开&lt;/button&gt;
+&lt;dialog id="dlg"&gt;
+  &lt;div class="dlg"&gt;内容&lt;/div&gt;
+&lt;/dialog&gt;
+
+&lt;style&gt;
+dialog{border:0;padding:0;background:transparent}
+dialog::backdrop{background:rgba(0,0,0,.42);backdrop-filter:blur(4px)}
+.dlg{width:min(360px,calc(100vw - 48px));border-radius:16px;
+  background:var(--paper);padding:24px;
+  animation:dlgIn .38s cubic-bezier(.16,1,.3,1)}
+@keyframes dlgIn{from{opacity:0;transform:translateY(10px) scale(.97)}
+  to{opacity:1;transform:none}}
+&lt;/style&gt;
+
+&lt;script&gt;
+open.onclick = ()=&gt; dlg.showModal();
+dlgCancel.onclick = ()=&gt; dlg.close();
+dlgOk.onclick = ()=&gt; dlg.close();
+&lt;/script&gt;</code></pre></div>
+        </article>
+
+        <!-- C13 -->
+        <article class="comp">
+          <div class="comp__hd">
+            <div class="comp__ttl"><h4>逐词显现</h4><span class="comp__tag">text</span></div>
+          </div>
+          <div class="demo">
+            <div class="words">
+              <b id="wordBox" data-src="把|设计依据|*先*|定下来|，|再动手|写|HTML"></b>
+            </div>
+          </div>
+          <div class="comp__ft">
+            <span class="comp__note">每词延迟 70ms，最后一个词用渐变字重。</span>
+            <button class="mini-btn" id="wordBtn" type="button">重播</button>
+            <button class="mini-btn" type="button" data-toggle-code>查看代码</button>
+            <button class="mini-btn" type="button" data-copy>复制代码</button>
+          </div>
+          <div class="code"><pre><code>&lt;b id="wordBox" data-src="把|依据|*先*|定下来"&gt;&lt;/b&gt;
+
+&lt;style&gt;
+.w{display:inline-block;opacity:.12;transform:translateY(6px);
+  animation:wIn .6s cubic-bezier(.16,1,.3,1) forwards;
+  animation-delay:var(--d)}
+.w.hl{background:var(--brand-grad);-webkit-background-clip:text;
+  color:transparent;font-weight:800}
+@keyframes wIn{to{opacity:1;transform:none}}
+&lt;/style&gt;
+
+&lt;script&gt;
+const box=wordBox, src=box.dataset.src;
+src.split('|').forEach((w,i)=&gt;{
+  const s=document.createElement('span');
+  s.className='w'+(w.startsWith('*')?' hl':'');
+  s.textContent=w.replace('*','');
+  s.style.setProperty('--d',i*70+'ms');
+  box.appendChild(s);
+  box.appendChild(document.createTextNode(' '));
+});
+&lt;/script&gt;</code></pre></div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 04 资源索引 ===================== -->
+  <section class="sec" id="resources">
+    <div class="wrap">
+      <div class="sec__head">
+        <span class="sec__idx">04 / RESOURCES</span>
+        <h2>外部资源索引：哪一类问题，去哪找答案</h2>
+        <p class="lead">
+          按用途分成四组：定规范的、拿静态模板的、找动效组件的、做横向对比的。
+          每个都注明适用面，避免把 React 组件硬塞进单文件 HTML。
+        </p>
+      </div>
+
+      <div class="res-group">
+        <div class="res-group__hd"><h3>规范与依据</h3><span>先读这里，再动笔</span></div>
+        <div class="res-grid">
+          <a class="res" href="https://developer.apple.com/cn/design/human-interface-guidelines/layout" target="_blank" rel="noopener">
+            <div class="res__top"><span class="res__name">Apple 人机界面指南 · 布局</span><svg class="res__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 17L17 7M17 7H9M17 7v8"/></svg></div>
+            <p>栅格、留白、层级的第一手依据。做"干净、克制、大留白"的页面时，比任何二手教程都准。</p>
+            <div class="res__tags"><i>官方规范</i><i>中文</i><i>布局</i></div>
+          </a>
+          <a class="res" href="https://www.shadcn.io/design/apple" target="_blank" rel="noopener">
+            <div class="res__top"><span class="res__name">Apple 设计系统拆解</span><svg class="res__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 17L17 7M17 7H9M17 7v8"/></svg></div>
+            <p>把 HIG 翻成可执行的数值：留白 64px 起、全站只有一种投影、磨砂只用于吸顶条。</p>
+            <div class="res__tags"><i>令牌拆解</i><i>可直接抄</i></div>
+          </a>
+          <a class="res" href="https://ui.shadcn.org.cn/docs" target="_blank" rel="noopener">
+            <div class="res__top"><span class="res__name">shadcn/ui 文档（中文）</span><svg class="res__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 17L17 7M17 7H9M17 7v8"/></svg></div>
+            <p>组件默认样式与可组合接口的参考标准，尤其适合看"表单、弹层、焦点管理"怎么做对。</p>
+            <div class="res__tags"><i>组件规范</i><i>无障碍</i></div>
+          </a>
+          <a class="res" href="https://empire-ui.com/blog/building-design-systems-engineering-guide" target="_blank" rel="noopener">
+            <div class="res__top"><span class="res__name">设计系统工程指南</span><svg class="res__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 17L17 7M17 7H9M17 7v8"/></svg></div>
+            <p>令牌 / 基元 / 组件 / 模式 / 文档 五层结构，以及 8px 栅格的工程化落地方式。</p>
+            <div class="res__tags"><i>架构</i><i>8px grid</i></div>
+          </a>
+        </div>
+      </div>
+
+      <div class="res-group">
+        <div class="res-group__hd"><h3>静态 HTML 模板</h3><span>纯 HTML/CSS/JS，可直接改</span></div>
+        <div class="res-grid">
+          <a class="res" href="https://templatemo.com/tm-618-the-catalyst" target="_blank" rel="noopener">
+            <div class="res__top"><span class="res__name">The Catalyst · SaaS 落地页</span><svg class="res__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 17L17 7M17 7H9M17 7v8"/></svg></div>
+            <p>七个区块齐全（含仪表盘 mockup、价格切换、FAQ），零图片零依赖，滚动揭示带 reduced-motion 兜底。</p>
+            <div class="res__tags"><i>最推荐</i><i>零依赖</i><i>商用免费</i></div>
+          </a>
+          <a class="res" href="https://template0.com/item/quantix-saas" target="_blank" rel="noopener">
+            <div class="res__top"><span class="res__name">Quantix · 深色 SaaS</span><svg class="res__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 17L17 7M17 7H9M17 7v8"/></svg></div>
+            <p>深色主题 + 玻璃导航 + 页签切换，适合 AI / 开发者工具类产品页。</p>
+            <div class="res__tags"><i>深色</i><i>原生 JS</i></div>
+          </a>
+          <a class="res" href="https://bootstrapmade.com/tempo-free-onepage-bootstrap-theme/" target="_blank" rel="noopener">
+            <div class="res__top"><span class="res__name">Tempo · 单页 Bootstrap</span><svg class="res__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 17L17 7M17 7H9M17 7v8"/></svg></div>
+            <p>品牌站 / 作品集 / 工作室类型，结构经典。需要 Bootstrap 生态时可拿来当基座。</p>
+            <div class="res__tags"><i>Bootstrap 5</i><i>作品集</i></div>
+          </a>
+          <a class="res" href="https://adminlte.io/blog/tailwind-landing-page-templates/" target="_blank" rel="noopener">
+            <div class="res__top"><span class="res__name">20 个免费 Tailwind 模板</span><svg class="res__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 17L17 7M17 7H9M17 7v8"/></svg></div>
+            <p>筛选过的一批开源模板清单，标了纯 HTML 还是需要 React，省得下错包。</p>
+            <div class="res__tags"><i>合集</i><i>已筛选</i></div>
+          </a>
+        </div>
+      </div>
+
+      <div class="res-group">
+        <div class="res-group__hd"><h3>动效组件与代码片段</h3><span>拿灵感，再改写成原生</span></div>
+        <div class="res-grid">
+          <a class="res" href="https://ui.aceternity.com/components" target="_blank" rel="noopener">
+            <div class="res__top"><span class="res__name">Aceternity UI</span><svg class="res__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 17L17 7M17 7H9M17 7v8"/></svg></div>
+            <p>两百多个动效组件的效果标杆：聚光、光束、3D marquee、滚动描边。React 组件，但效果逻辑可直接照搬。</p>
+            <div class="res__tags"><i>效果参考</i><i>React</i><i>shadcn</i></div>
+          </a>
+          <a class="res" href="https://uiverse.io" target="_blank" rel="noopener">
+            <div class="res__top"><span class="res__name">Uiverse</span><svg class="res__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 17L17 7M17 7H9M17 7v8"/></svg></div>
+            <p>七千多个社区 UI 元素，按钮、开关、加载、卡片都有纯 CSS 版本，复制即用，MIT 可用。</p>
+            <div class="res__tags"><i>纯 CSS</i><i>即拷即用</i><i>MIT</i></div>
+          </a>
+          <a class="res" href="https://animista.net" target="_blank" rel="noopener">
+            <div class="res__top"><span class="res__name">Animista</span><svg class="res__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 17L17 7M17 7H9M17 7v8"/></svg></div>
+            <p>在线调 keyframes：时长、缓动、延迟都能试，最后只导出你要的那几条，比整包引入轻得多。</p>
+            <div class="res__tags"><i>keyframes</i><i>按需导出</i></div>
+          </a>
+          <a class="res" href="https://softcolontechnologies.hashnode.dev/top-5-animated-ui-component-libraries.md" target="_blank" rel="noopener">
+            <div class="res__top"><span class="res__name">动效组件库横向对比</span><svg class="res__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 17L17 7M17 7H9M17 7v8"/></svg></div>
+            <p>把体积、学习成本、适用场景列成表：仪表盘选 React Bits，落地页选 Aceternity / Magic UI。</p>
+            <div class="res__tags"><i>选型</i><i>对比表</i></div>
+          </a>
+        </div>
+      </div>
+
+      <div class="res-group">
+        <div class="res-group__hd"><h3>选型参考</h3><span>不确定从哪套开始，看这两篇</span></div>
+        <div class="res-grid">
+          <a class="res" href="https://www.pegasusdesignsystem.com/blog/best-design-systems-2026" target="_blank" rel="noopener">
+            <div class="res__top"><span class="res__name">2026 设计系统横评</span><svg class="res__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 17L17 7M17 7H9M17 7v8"/></svg></div>
+            <p>Untitled UI / shadcn / Material 3 / Apple HIG 的能力对照表，按"你要做 Web 还是原生"来选。</p>
+            <div class="res__tags"><i>横评</i><i>选型</i></div>
+          </a>
+          <a class="res" href="https://m3.material.io" target="_blank" rel="noopener">
+            <div class="res__top"><span class="res__name">Material Design 3</span><svg class="res__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 17L17 7M17 7H9M17 7v8"/></svg></div>
+            <p>动态配色与色调高度（tonal elevation）的出处。需要"一套配色自动生成浅/深两版"时看它。</p>
+            <div class="res__tags"><i>动态配色</i><i>官方</i></div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__in">
+    <div>
+      <p>
+        本页所有组件均为原生 CSS / JavaScript 实现，可直接复制到单文件 HTML 使用。
+        外部资源版权归各站点所有，商用前请自行确认许可条款。
+      </p>
+      <p style="margin-top:10px">建议搭配：先按 01 定令牌，再用 02 拼结构，最后从 03 里取动效。</p>
+    </div>
+    <div class="foot__meta">
+      <span>V1.0</span><span>Single-file</span><span>No dependency</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ============================================================
+   主题
+   ============================================================ */
+(function(){
+  var root = document.documentElement;
+  var btn = document.getElementById('themeBtn');
+  var txt = document.getElementById('themeTxt');
+  var saved = null;
+  try { saved = localStorage.getItem('kit-theme'); } catch(e){}
+  if (saved === 'dark') { root.setAttribute('data-theme','dark'); txt.textContent = '浅色'; }
+  btn.addEventListener('click', function(){
+    var dark = root.getAttribute('data-theme') === 'dark';
+    root.setAttribute('data-theme', dark ? 'light' : 'dark');
+    txt.textContent = dark ? '深色' : '浅色';
+    try { localStorage.setItem('kit-theme', dark ? 'light' : 'dark'); } catch(e){}
+  });
+})();
+
+/* ============================================================
+   阅读进度
+   ============================================================ */
+(function(){
+  var bar = document.getElementById('prog');
+  function upd(){
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    var p = max > 0 ? h.scrollTop / max : 0;
+    bar.style.transform = 'scaleX(' + Math.min(1, Math.max(0, p)) + ')';
+  }
+  document.addEventListener('scroll', upd, {passive:true});
+  window.addEventListener('resize', upd);
+  upd();
+})();
+
+/* ============================================================
+   代码折叠 + 复制
+   ============================================================ */
+(function(){
+  document.addEventListener('click', function(e){
+    var t = e.target.closest('[data-toggle-code]');
+    if (t) {
+      var card = t.closest('.comp');
+      var box = card.querySelector('.code');
+      box.classList.toggle('on');
+      t.textContent = box.classList.contains('on') ? '收起代码' : '查看代码';
+      return;
+    }
+    var c = e.target.closest('[data-copy]');
+    if (c) {
+      var code = c.closest('.comp').querySelector('.code code');
+      var text = code.textContent;
+      var done = function(){ var o = c.textContent; c.textContent = '已复制'; setTimeout(function(){ c.textContent = o; }, 1400); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, done);
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); } catch(err){}
+        document.body.removeChild(ta); done();
+      }
+    }
+  });
+})();
+
+/* ============================================================
+   聚光卡片
+   ============================================================ */
+(function(){
+  document.querySelectorAll('[data-spot]').forEach(function(el){
+    el.addEventListener('pointermove', function(e){
+      var r = el.getBoundingClientRect();
+      el.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      el.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    });
+  });
+})();
+
+/* ============================================================
+   3D 倾斜
+   ============================================================ */
+(function(){
+  document.querySelectorAll('[data-tilt]').forEach(function(el){
+    var inner = el.querySelector('.tilt__in');
+    el.addEventListener('pointermove', function(e){
+      var r = el.getBoundingClientRect();
+      var x = (e.clientX - r.left) / r.width - 0.5;
+      var y = (e.clientY - r.top) / r.height - 0.5;
+      inner.style.transform = 'rotateY(' + (x * 12).toFixed(2) + 'deg) rotateX(' + (-y * 12).toFixed(2) + 'deg) translateZ(0)';
+      inner.style.boxShadow = 'var(--sh-2)';
+    });
+    el.addEventListener('pointerleave', function(){
+      inner.style.transform = 'none';
+      inner.style.boxShadow = 'none';
+    });
+  });
+})();
+
+/* ============================================================
+   磁吸按钮
+   ============================================================ */
+(function(){
+  document.querySelectorAll('[data-magnet]').forEach(function(el){
+    el.addEventListener('pointermove', function(e){
+      var r = el.getBoundingClientRect();
+      var x = (e.clientX - r.left - r.width / 2) / (r.width / 2);
+      var y = (e.clientY - r.top - r.height / 2) / (r.height / 2);
+      el.style.setProperty('--tx', (x * 5).toFixed(2) + 'px');
+      el.style.setProperty('--ty', (y * 4).toFixed(2) + 'px');
+    });
+    el.addEventListener('pointerleave', function(){
+      el.style.setProperty('--tx', '0px');
+      el.style.setProperty('--ty', '0px');
+    });
+  });
+})();
+
+/* ============================================================
+   数字增长
+   ============================================================ */
+(function(){
+  var stats = document.querySelectorAll('[data-count]');
+  if (!stats.length) return;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var run = function(el){
+    var target = parseFloat(el.getAttribute('data-count'));
+    var dec = el.getAttribute('data-dec') ? parseInt(el.getAttribute('data-dec'), 10) : 0;
+    if (reduce) { el.textContent = target.toFixed(dec); return; }
+    var start = performance.now(), dur = 1200;
+    function tick(now){
+      var p = Math.min(1, (now - start) / dur);
+      var eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = (target * eased).toFixed(dec);
+      if (p < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  };
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting) { run(en.target); io.unobserve(en.target); }
+    });
+  }, {threshold:0.4});
+  stats.forEach(function(s){ io.observe(s); });
+  document.querySelectorAll('[data-replay]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('[data-count]').forEach(function(s){ s.textContent = '0'; run(s); });
+    });
+  });
+})();
+
+/* ============================================================
+   滚动揭示
+   ============================================================ */
+(function(){
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting) { en.target.classList.add('in'); }
+    });
+  }, {threshold:0.3});
+  document.querySelectorAll('.rv').forEach(function(el){ io.observe(el); });
+})();
+
+/* ============================================================
+   手风琴
+   ============================================================ */
+(function(){
+  document.querySelectorAll('.acc').forEach(function(acc){
+    acc.querySelectorAll('.acc__btn').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var item = btn.closest('.acc__item');
+        var open = item.classList.contains('on');
+        acc.querySelectorAll('.acc__item').forEach(function(i){
+          i.classList.remove('on');
+          i.querySelector('.acc__btn').setAttribute('aria-expanded','false');
+        });
+        if (!open) {
+          item.classList.add('on');
+          btn.setAttribute('aria-expanded','true');
+        }
+      });
+    });
+  });
+})();
+
+/* ============================================================
+   分段切换
+   ============================================================ */
+(function(){
+  document.querySelectorAll('.seg').forEach(function(seg){
+    var bar = seg.querySelector('.seg__bar');
+    var thumb = seg.querySelector('.seg__thumb');
+    var btns = Array.prototype.slice.call(seg.querySelectorAll('.seg__b'));
+    var panel = seg.parentElement.querySelector('.seg__panel');
+    function move(idx){
+      var b = btns[idx];
+      thumb.style.width = b.offsetWidth + 'px';
+      thumb.style.transform = 'translateX(' + (b.offsetLeft - 3) + 'px)';
+    }
+    btns.forEach(function(b, i){
+      b.addEventListener('click', function(){
+        btns.forEach(function(x){ x.classList.remove('on'); });
+        b.classList.add('on');
+        move(i);
+        if (panel) panel.textContent = b.getAttribute('data-panel');
+      });
+    });
+    requestAnimationFrame(function(){ move(0); });
+    window.addEventListener('resize', function(){
+      move(btns.findIndex(function(b){ return b.classList.contains('on'); }));
+    });
+  });
+})();
+
+/* ============================================================
+   Toast
+   ============================================================ */
+(function(){
+  var host = document.getElementById('toastHost');
+  var btn = document.getElementById('toastBtn');
+  if (!host || !btn) return;
+  btn.addEventListener('click', function(){
+    var t = document.createElement('div');
+    t.className = 'toast';
+    t.innerHTML = '<i></i><span>已保存到草稿 · 刚刚</span>';
+    host.appendChild(t);
+    setTimeout(function(){
+      t.classList.add('out');
+      setTimeout(function(){ t.remove(); }, 240);
+    }, 1800);
+  });
+})();
+
+/* ============================================================
+   骨架屏切换
+   ============================================================ */
+(function(){
+  var btn = document.getElementById('skBtn');
+  if (!btn) return;
+  var wrap = document.getElementById('skWrap');
+  var loading = true;
+  btn.addEventListener('click', function(){
+    loading = !loading;
+    btn.textContent = loading ? '模拟加载完成' : '回到加载态';
+    if (loading) {
+      wrap.innerHTML =
+        '<div class="sk__card">' +
+          '<div class="sk__avatar shimmer"></div>' +
+          '<div class="sk__lines">' +
+            '<div class="sk__line shimmer w80"></div>' +
+            '<div class="sk__line shimmer"></div>' +
+            '<div class="sk__line shimmer w60"></div>' +
+          '</div>' +
+        '</div><div class="sk__line shimmer" style="margin-top:14px;width:100%"></div><div class="sk__line shimmer w60" style="margin-top:8px"></div>';
+    } else {
+      wrap.innerHTML =
+        '<div class="sk__card"><div class="sk__avatar" style="display:grid;place-items:center;font-weight:700;font-size:13px;background:var(--accent-soft);color:var(--accent);border-color:var(--accent-line)">A</div>' +
+          '<div class="sk__lines"><b style="font-size:13px;letter-spacing:-.01em">内容已加载</b>' +
+          '<span style="font-size:12px;color:var(--ink-3);line-height:1.5">骨架屏只是为了减少跳变感，不是装饰。</span></div></div>' +
+          '<p style="margin-top:14px;font-size:12px;color:var(--ink-3);line-height:1.6">切换时用同一套盒模型尺寸，内容进来时不会推挤布局。</p>';
+    }
+  });
+})();
+
+/* ============================================================
+   逐词显现
+   ============================================================ */
+(function(){
+  var box = document.getElementById('wordBox');
+  if (!box) return;
+  var src = box.getAttribute('data-src');
+  function render(){
+    box.innerHTML = '';
+    src.split('|').forEach(function(w, i){
+      var s = document.createElement('span');
+      s.className = 'w' + (w.indexOf('*') === 0 ? ' hl' : '');
+      s.textContent = w.replace('*','');
+      s.style.setProperty('--d', (i * 70) + 'ms');
+      box.appendChild(s);
+      box.appendChild(document.createTextNode(' '));
+    });
+  }
+  render();
+  var btn = document.getElementById('wordBtn');
+  if (btn) btn.addEventListener('click', render);
+})();
+
+/* ============================================================
+   对话框
+   ============================================================ */
+(function(){
+  var open = document.getElementById('dlgOpen');
+  var d = document.getElementById('dlg');
+  if (!open || !d) return;
+  open.addEventListener('click', function(){
+    if (typeof d.showModal === 'function') d.showModal();
+    else d.setAttribute('open','');
+  });
+  ['dlgCancel','dlgOk'].forEach(function(id){
+    var b = document.getElementById(id);
+    if (b) b.addEventListener('click', function(){ if (typeof d.close === 'function') d.close(); });
+  });
+})();
+</script>
+</body>
+</html>

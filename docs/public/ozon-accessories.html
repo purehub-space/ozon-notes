@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ozon 配饰类目 · 七天价格与主图</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --font-sans:"Noto Sans SC",-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+
+  --paper:#ffffff;
+  --paper-2:#f6f6f8;
+  --paper-3:#fbfbfc;
+  --ink:#16181d;
+  --ink-2:#4b4e56;
+  --ink-3:#8a8d95;
+  --line:rgba(0,0,0,.10);
+  --line-soft:rgba(0,0,0,.06);
+  --line-strong:rgba(0,0,0,.20);
+
+  --accent:#0071e3;
+  --accent-2:#0060c0;
+  --accent-soft:rgba(0,113,227,.10);
+  --accent-line:rgba(0,113,227,.30);
+
+  --head:#0071e3;
+  --hand:#0f8a5f;
+  --neck:#b4552a;
+  --formal:#6a4c93;
+
+  --r-s:10px; --r-m:16px; --r-l:22px; --r-xl:32px; --r-pill:999px;
+  --sh-1:0 1px 2px rgba(0,0,0,.04), 0 14px 40px -26px rgba(0,0,0,.22);
+  --sh-2:0 40px 100px -50px rgba(0,0,0,.35);
+
+  --ease:cubic-bezier(.2,.7,.3,1);
+  --ease-out:cubic-bezier(.16,1,.3,1);
+  --t-1:140ms; --t-2:220ms; --t-3:380ms; --t-4:600ms;
+
+  --wrap:1180px;
+  --nav-h:58px;
+}
+[data-theme="dark"]{
+  --paper:#0a0a0c;
+  --paper-2:#141417;
+  --paper-3:#1a1a1e;
+  --ink:#f5f5f7;
+  --ink-2:#b2b3ba;
+  --ink-3:#7b7d85;
+  --line:rgba(255,255,255,.12);
+  --line-soft:rgba(255,255,255,.07);
+  --line-strong:rgba(255,255,255,.22);
+  --accent:#4aa8ff;
+  --accent-2:#7cc4ff;
+  --accent-soft:rgba(74,168,255,.14);
+  --accent-line:rgba(74,168,255,.34);
+  --head:#4aa8ff;
+  --hand:#3ddc9a;
+  --neck:#ff8a5c;
+  --formal:#b79bff;
+  --sh-1:0 1px 2px rgba(0,0,0,.5), 0 16px 40px -28px rgba(0,0,0,.9);
+  --sh-2:0 40px 100px -50px rgba(0,0,0,.9);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--font-sans);font-size:16px;line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+  transition:background var(--t-3) var(--ease),color var(--t-3) var(--ease);
+}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,h4,h5,p{margin:0}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+::selection{background:var(--accent);color:#fff}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+
+.wrap{max-width:var(--wrap);margin-inline:auto;padding-inline:24px}
+.mono{font-family:var(--font-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3)}
+.eyebrow::before{content:"";width:22px;height:1px;background:var(--accent)}
+.lead{color:var(--ink-2);font-size:16px;line-height:1.78;max-width:64ch}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:90;height:var(--nav-h);
+  backdrop-filter:saturate(180%) blur(18px);-webkit-backdrop-filter:saturate(180%) blur(18px);
+  background:color-mix(in srgb,var(--paper) 80%,transparent);
+  border-bottom:1px solid var(--line-soft)}
+.nav__in{height:100%;display:flex;align-items:center;gap:16px;max-width:var(--wrap);margin-inline:auto;padding-inline:24px}
+.brand{display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:700;letter-spacing:-.02em}
+.brand__dot{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+.nav__links{display:flex;gap:2px;margin-left:auto}
+.nav__links a{font-size:12.5px;color:var(--ink-2);padding:7px 11px;border-radius:var(--r-pill);transition:all var(--t-2) var(--ease)}
+.nav__links a:hover{color:var(--ink);background:var(--paper-2)}
+.theme-btn{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;
+  border:1px solid var(--line);border-radius:var(--r-pill);font-size:12px;color:var(--ink-2);background:var(--paper-3);
+  transition:all var(--t-2) var(--ease)}
+.theme-btn:hover{border-color:var(--line-strong);color:var(--ink)}
+.theme-btn__ico{width:12px;height:12px;border-radius:50%;background:var(--ink);position:relative;overflow:hidden}
+.theme-btn__ico::after{content:"";position:absolute;inset:0;background:var(--paper);transform:translateX(50%)}
+#prog{position:fixed;left:0;top:0;height:2px;width:100%;transform:scaleX(0);transform-origin:0 50%;background:var(--accent);z-index:95;transition:transform 80ms linear}
+
+/* hero */
+.hero{position:relative;overflow:hidden;padding:clamp(56px,8vw,104px) 0 clamp(40px,5vw,64px);border-bottom:1px solid var(--line-soft)}
+.hero__bg{position:absolute;inset:0;pointer-events:none}
+.hero__bg::before{content:"";position:absolute;inset:-30% -10% auto;height:120%;
+  background:radial-gradient(60% 55% at 16% 0%,var(--accent-soft),transparent 70%),
+             radial-gradient(40% 40% at 84% 6%,rgba(180,85,42,.10),transparent 72%);
+  filter:blur(6px)}
+.hero__bg::after{content:"";position:absolute;inset:0;
+  background-image:linear-gradient(to right,var(--line-soft) 1px,transparent 1px),linear-gradient(to bottom,var(--line-soft) 1px,transparent 1px);
+  background-size:80px 80px;
+  mask-image:radial-gradient(72% 62% at 50% 26%,#000,transparent 80%);
+  -webkit-mask-image:radial-gradient(72% 62% at 50% 26%,#000,transparent 80%);
+  opacity:.5}
+.hero .wrap{position:relative;z-index:1}
+.hero h1{margin-top:18px;font-size:clamp(34px,5.6vw,66px);line-height:1.06;letter-spacing:-.045em;font-weight:900;max-width:20ch;text-wrap:balance}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero__sub{margin-top:22px;max-width:58ch;font-size:clamp(15px,1.4vw,16.5px);line-height:1.78;color:var(--ink-2)}
+.hero__acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border-radius:var(--r-pill);
+  font-size:13.5px;font-weight:500;border:1px solid transparent;transition:all var(--t-2) var(--ease)}
+.btn:hover{transform:translateY(-1px)}
+.btn--primary{background:var(--accent);color:#fff;box-shadow:0 10px 26px -16px var(--accent)}
+.btn--primary:hover{background:var(--accent-2)}
+.btn--ghost{border-color:var(--line-strong);color:var(--ink)}
+.btn--ghost:hover{background:var(--paper-2)}
+
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin-top:clamp(36px,4vw,54px);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--line-soft)}
+.kpi{background:var(--paper);padding:18px 4px 16px 0}
+.kpi b{display:block;font-family:var(--font-mono);font-size:clamp(22px,2.6vw,30px);line-height:1.1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.kpi b i{font-style:normal;font-size:12px;color:var(--ink-3);margin-left:4px;letter-spacing:0}
+.kpi span{display:block;font-size:11px;color:var(--ink-3);margin-top:6px;letter-spacing:.02em}
+
+/* sections */
+.sec{padding:clamp(52px,6.4vw,88px) 0;border-bottom:1px solid var(--line-soft);scroll-margin-top:calc(var(--nav-h) + 14px)}
+.sec:last-of-type{border-bottom:0}
+.sec__head{display:grid;gap:12px;margin-bottom:clamp(28px,3.6vw,44px)}
+.sec__head h2{font-size:clamp(25px,3.4vw,38px);line-height:1.14;letter-spacing:-.03em;font-weight:800;max-width:26ch}
+.sec__idx{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.14em;color:var(--ink-3)}
+
+/* group cards */
+.groups{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.gcard{position:relative;border:1px solid var(--line);border-radius:var(--r-m);padding:18px;background:var(--paper-3);overflow:hidden;
+  transition:border-color var(--t-2) var(--ease),transform var(--t-2) var(--ease),box-shadow var(--t-2) var(--ease);cursor:pointer}
+.gcard:hover{border-color:var(--line-strong);transform:translateY(-2px);box-shadow:var(--sh-1)}
+.gcard__bar{position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c)}
+.gcard__t{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600}
+.gcard__t i{width:7px;height:7px;border-radius:50%;background:var(--c)}
+.gcard__v{display:block;margin-top:12px;font-family:var(--font-mono);font-size:24px;letter-spacing:-.03em;line-height:1}
+.gcard__u{display:block;font-size:10.5px;color:var(--ink-3);margin-top:5px}
+.gcard__m{display:flex;justify-content:space-between;gap:8px;margin-top:14px;font-size:10.5px;color:var(--ink-3);font-family:var(--font-mono)}
+.gcard__fill{position:absolute;left:0;bottom:0;height:2px;background:var(--c);opacity:.5}
+
+/* category list */
+.catlist{margin-top:clamp(30px,3.6vw,44px);border-top:1px solid var(--line)}
+.crow{display:grid;grid-template-columns:132px 1fr 64px 58px 82px 96px 52px;align-items:center;gap:16px;
+  padding:11px 0;border-bottom:1px solid var(--line-soft);cursor:pointer;
+  transition:background var(--t-2) var(--ease)}
+.crow:hover{background:var(--paper-3)}
+.crow__n{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500}
+.crow__n i{width:6px;height:6px;border-radius:50%;background:var(--c);flex:none}
+.crow__bar{height:6px;border-radius:3px;background:var(--paper-2);position:relative;overflow:hidden}
+.crow__bar em{position:absolute;left:0;top:0;bottom:0;display:block;background:var(--c);opacity:.85;border-radius:3px}
+.crow__v{font-family:var(--font-mono);font-size:11.5px;color:var(--ink-2);text-align:right;font-variant-numeric:tabular-nums}
+.crow__l{font-family:var(--font-mono);font-size:9.5px;color:var(--ink-3);letter-spacing:.04em;text-align:right}
+.cathead{display:grid;grid-template-columns:132px 1fr 64px 58px 82px 96px 52px;gap:14px;padding:8px 0 9px}
+.cathead span{font-family:var(--font-mono);font-size:9.5px;letter-spacing:.1em;color:var(--ink-3)}
+.cathead span:nth-child(n+3){text-align:right}
+
+/* price bands */
+.seg{display:inline-flex;position:relative;padding:3px;border-radius:var(--r-pill);background:var(--paper-2);border:1px solid var(--line)}
+.seg__thumb{position:absolute;top:3px;left:3px;height:calc(100% - 6px);border-radius:var(--r-pill);background:var(--ink);transition:transform var(--t-3) var(--ease),width var(--t-3) var(--ease)}
+.seg__b{position:relative;z-index:1;height:30px;padding:0 16px;font-size:11.5px;color:var(--ink-2);transition:color var(--t-2) var(--ease)}
+.seg__b.on{color:var(--paper)}
+.bandsec{margin-top:18px}
+.bandhead{display:grid;grid-template-columns:130px 1fr;gap:18px;margin-bottom:12px;align-items:center}
+.legend{display:flex;flex-wrap:wrap;gap:12px}
+.legend span{display:inline-flex;align-items:center;gap:5px;font-family:var(--font-mono);font-size:9.5px;color:var(--ink-3)}
+.legend i{width:9px;height:9px;border-radius:2px;background:var(--accent);display:inline-block}
+.brow{display:grid;grid-template-columns:130px 1fr 86px;gap:18px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line-soft)}
+.brow__n{font-size:12.5px;color:var(--ink-2)}
+.brow__bar{height:14px;border-radius:4px;display:flex;overflow:hidden;background:var(--paper-2)}
+.brow__seg{height:100%;transition:width var(--t-3) var(--ease)}
+.brow__v{font-family:var(--font-mono);font-size:10px;color:var(--ink-3);text-align:right}
+
+/* gallery */
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.search{display:flex;align-items:center;gap:8px;height:38px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-pill);background:var(--paper-3);min-width:240px;flex:1;max-width:340px}
+.search input{flex:1;border:0;outline:0;background:none;font-size:12.5px;color:var(--ink)}
+.search input::placeholder{color:var(--ink-3)}
+.search svg{width:14px;height:14px;color:var(--ink-3);flex:none}
+select{height:38px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r-pill);background:var(--paper-3);font-size:12px;color:var(--ink-2);outline:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 18px}
+.chip{height:30px;padding:0 12px;border-radius:var(--r-pill);border:1px solid var(--line);background:var(--paper-3);
+  font-size:11.5px;color:var(--ink-2);display:inline-flex;align-items:center;gap:6px;transition:all var(--t-2) var(--ease)}
+.chip:hover{border-color:var(--line-strong);color:var(--ink)}
+.chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chip b{font-family:var(--font-mono);font-weight:400;font-size:10px;opacity:.7}
+.count{font-family:var(--font-mono);font-size:10px;color:var(--ink-3);letter-spacing:.06em;margin-bottom:14px}
+
+.pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.pcard{position:relative;border:1px solid var(--line);border-radius:var(--r-m);background:var(--paper-3);overflow:hidden;
+  display:flex;flex-direction:column;isolation:isolate;
+  transition:border-color var(--t-2) var(--ease),transform var(--t-2) var(--ease),box-shadow var(--t-2) var(--ease)}
+.pcard:hover{border-color:var(--accent-line);transform:translateY(-3px);box-shadow:var(--sh-1)}
+.pcard__glow{position:absolute;inset:0;z-index:-1;opacity:0;transition:opacity var(--t-3) var(--ease);
+  background:radial-gradient(280px 280px at var(--mx,50%) var(--my,40%),var(--accent-soft),transparent 72%)}
+.pcard:hover .pcard__glow{opacity:1}
+.pcard__img{position:relative;aspect-ratio:1/1;overflow:hidden;background:var(--paper-2);border-bottom:1px solid var(--line-soft)}
+.pcard__img img{width:100%;height:100%;object-fit:cover;transition:transform var(--t-4) var(--ease-out)}
+.pcard:hover .pcard__img img{transform:scale(1.045)}
+.pcard__flag{position:absolute;left:10px;top:10px;height:22px;padding:0 9px;border-radius:var(--r-pill);
+  background:rgba(255,255,255,.92);color:#0b0c0f;font-size:9.5px;display:inline-flex;align-items:center;gap:4px;letter-spacing:.02em;
+  backdrop-filter:blur(6px)}
+.pcard__flag i{width:5px;height:5px;border-radius:50%;background:#0f8a5f}
+.pcard__body{padding:12px 13px 13px;display:flex;flex-direction:column;gap:7px;flex:1}
+.pcard__cat{display:flex;align-items:center;gap:5px;font-family:var(--font-mono);font-size:9px;letter-spacing:.08em;color:var(--ink-3);text-transform:uppercase}
+.pcard__cat i{width:5px;height:5px;border-radius:50%;background:var(--c)}
+.pcard__t{font-size:12px;line-height:1.45;font-weight:500;letter-spacing:-.005em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:34px}
+.pcard__b{font-family:var(--font-mono);font-size:9.5px;color:var(--ink-3);letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcard__p{display:flex;align-items:baseline;gap:6px;margin-top:2px}
+.pcard__p b{font-family:var(--font-mono);font-size:17px;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.pcard__p i{font-style:normal;font-family:var(--font-mono);font-size:10px;color:var(--ink-3)}
+.pcard__old{font-family:var(--font-mono);font-size:9.5px;color:var(--accent);letter-spacing:.02em}
+.pcard__m{display:flex;gap:10px;flex-wrap:wrap;font-family:var(--font-mono);font-size:9px;color:var(--ink-3);letter-spacing:.04em;margin-top:auto;padding-top:3px}
+.pcard__m i{font-style:normal;color:var(--ink-2)}
+
+/* accordion */
+.acc{max-width:820px;display:grid;gap:8px}
+.acc__item{border:1px solid var(--line);border-radius:var(--r-s);background:var(--paper-3);overflow:hidden}
+.acc__btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;font-size:13px;font-weight:600;text-align:left}
+.acc__sign{width:15px;height:15px;flex:none;position:relative}
+.acc__sign::before,.acc__sign::after{content:"";position:absolute;background:var(--ink-3);transition:all var(--t-3) var(--ease)}
+.acc__sign::before{left:0;top:6.5px;width:15px;height:2px}
+.acc__sign::after{left:6.5px;top:0;width:2px;height:15px}
+.acc__item.on .acc__sign::after{transform:scaleY(0);opacity:0}
+.acc__item.on .acc__sign::before{background:var(--accent)}
+.acc__p{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--t-3) var(--ease)}
+.acc__item.on .acc__p{grid-template-rows:1fr}
+.acc__p>div{overflow:hidden}
+.acc__p p{padding:0 15px 14px;font-size:12.5px;color:var(--ink-2);line-height:1.72}
+
+/* foot */
+.foot{border-top:1px solid var(--line-soft);background:var(--paper-2);padding:40px 0 56px}
+.foot__in{display:flex;flex-wrap:wrap;gap:18px;justify-content:space-between;align-items:flex-start}
+.foot p{font-size:11.5px;color:var(--ink-3);line-height:1.7;max-width:62ch}
+.foot__meta{display:flex;gap:14px;flex-wrap:wrap}
+.foot__meta span{font-family:var(--font-mono);font-size:9.5px;letter-spacing:.06em;color:var(--ink-3)}
+
+.rv{opacity:0;transform:translateY(14px);transition:opacity var(--t-4) var(--ease-out),transform var(--t-4) var(--ease-out);transition-delay:var(--d,0ms)}
+.rv.in{opacity:1;transform:none}
+
+@media (max-width:1080px){
+  .pgrid{grid-template-columns:repeat(3,1fr)}
+  .groups{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:860px){
+  .nav__links{display:none}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .pgrid{grid-template-columns:repeat(2,1fr)}
+  .crow,.cathead{grid-template-columns:96px 1fr 66px 74px}
+  .crow__v:nth-child(5),.crow__v:nth-child(6),.crow__v:nth-child(7),.cathead span:nth-child(5),.cathead span:nth-child(6),.cathead span:nth-child(7){display:none}
+  .brow{grid-template-columns:92px 1fr 64px}
+  .hero h1{max-width:none}
+}
+@media (max-width:560px){
+  .wrap{padding-inline:18px}
+  .groups{grid-template-columns:1fr}
+  .kpi{padding:14px 0}
+  .search{max-width:none;min-width:0}
+  .pcard__t{min-height:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}
+  .rv{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<div id="prog" aria-hidden="true"></div>
+
+<header class="nav">
+  <div class="nav__in">
+    <a class="brand" href="#top"><span class="brand__dot"></span><span>Ozon 配饰雷达</span></a>
+    <nav class="nav__links" aria-label="章节">
+      <a href="#map">品类地图</a>
+      <a href="#price">价格带</a>
+      <a href="#gallery">商品图库</a>
+      <a href="#method">口径</a>
+    </nav>
+    <button class="theme-btn" id="themeBtn" type="button" aria-label="切换深浅色">
+      <span class="theme-btn__ico" aria-hidden="true"></span><span id="themeTxt">深色</span>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <div class="hero__bg" aria-hidden="true"></div>
+    <div class="wrap">
+      <span class="eyebrow">Ozon seller · 7 天品类快照</span>
+      <h1>帽子、围巾、手套：<br>1000 个 SKU 的<em>价格与主图</em></h1>
+      <p class="hero__sub">
+        17 个三级类目、125 个品牌、7 天 2,646 万 ₽ 成交。主图逐款抓自商品页，价格用「7 天成交均价」与「当前售价」双口径标注。
+        头部穿戴占去 85.6%，九成商品挤在 11 000–16 000 ₽ 这一档。
+      </p>
+      <div class="hero__acts">
+        <a class="btn btn--primary" href="#map">看品类地图 <span aria-hidden="true">↓</span></a>
+        <a class="btn btn--ghost" href="#gallery">直接翻图库</a>
+      </div>
+      <div class="kpis">
+        <div class="kpi"><b data-count="26.4" data-dec="1">0<i>M ₽</i></b><span>7 天成交额</span></div>
+        <div class="kpi"><b data-count="1811">0</b><span>成交件数</span></div>
+        <div class="kpi"><b data-count="13544">0</b><span>中位成交价 · ₽</span></div>
+        <div class="kpi"><b data-count="1000">0</b><span>在售 SKU</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="map">
+    <div class="wrap">
+      <div class="sec__head rv">
+        <span class="sec__idx">01 / CATEGORY MAP</span>
+        <h2>四组品类，头部穿戴吃掉八成半成交额</h2>
+        <p class="lead">帽子一个类目就占 64.2%，加上鸭舌帽、头巾、风帽等共 805 个 SKU。手部与颈部是典型的小而稳：SKU 少、单价不低、竞争更分散。</p>
+      </div>
+      <div class="groups" id="groups"></div>
+
+      <div class="catlist" style="margin-top:clamp(34px,4vw,52px)">
+        <div class="cathead"><span>三级类目</span><span></span><span>占比</span><span>SKU</span><span>中位价 ₽</span><span>成交额 ₽</span><span>品牌</span></div>
+        <div id="catRows"></div>
+      </div>
+      <p class="lead" style="font-size:12px;color:var(--ink-3);margin-top:14px">点任意一行，下方图库会筛到该类目。</p>
+    </div>
+  </section>
+
+  <section class="sec" id="price">
+    <div class="wrap">
+      <div class="sec__head rv">
+        <span class="sec__idx">02 / PRICE BANDS</span>
+        <h2>价格带：几乎没有低于 10 700 ₽ 的货</h2>
+        <p class="lead">全部 1 000 个 SKU 里，中位价 13 544 ₽。12–14k 是最厚的一层，20k 以上只有披肩与个别奢侈品牌在撑。</p>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between">
+        <div class="seg" id="bandSeg">
+          <div class="seg__thumb"></div>
+          <button class="seg__b on" type="button" data-mode="n">按 SKU 数</button>
+          <button class="seg__b" type="button" data-mode="rev">按成交额</button>
+        </div>
+        <div class="legend" id="legend"></div>
+      </div>
+      <div class="bandsec" id="bandRows"></div>
+      <p class="lead" style="font-size:12px;color:var(--ink-3);margin-top:14px">色深代表价格档位越高。悬停条形可看该档的 SKU 数与成交额。</p>
+    </div>
+  </section>
+
+  <section class="sec" id="gallery">
+    <div class="wrap">
+      <div class="sec__head rv">
+        <span class="sec__idx">03 / LISTINGS</span>
+        <h2>89 款主图：卖得最好的那批长什么样</h2>
+        <p class="lead">每个类目取成交额前列、且商品页可抓取主图的款式，共 89 款。点击卡片直接跳到 Ozon 商品页。</p>
+      </div>
+
+      <div class="tools">
+        <div class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+          <input id="q" type="search" placeholder="搜标题 / 品牌 / 卖家" aria-label="搜索商品">
+        </div>
+        <select id="sort" aria-label="排序">
+          <option value="rev">按成交额</option>
+          <option value="price">按均价（低→高）</option>
+          <option value="priceDesc">按均价（高→低）</option>
+          <option value="units">按件数</option>
+          <option value="rating">按评分</option>
+        </select>
+        <select id="bandSel" aria-label="价格区间">
+          <option value="all">全部价位</option>
+          <option value="b1">12k 以下</option>
+          <option value="b2">12–14k</option>
+          <option value="b3">14–16k</option>
+          <option value="b4">16k 以上</option>
+        </select>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="count" id="count"></div>
+      <div class="pgrid" id="grid"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="method">
+    <div class="wrap">
+      <div class="sec__head rv">
+        <span class="sec__idx">04 / METHOD</span>
+        <h2>口径与边界</h2>
+      </div>
+      <div class="acc" id="acc">
+        <div class="acc__item on">
+          <button class="acc__btn" type="button" aria-expanded="true"><span>数据窗口与来源</span><span class="acc__sign"></span></button>
+          <div class="acc__p"><div><p>源文件为 Ozon 卖家端导出的《Товары на Ozon》，报告周期 7 天，文件内标注日期 12.08.26，导出时间 2026-12-08。共 1 006 行，有效商品 1 000 个，覆盖 17 个三级类目、125 个品牌、111 个卖家。</p></div></div>
+        </div>
+        <div class="acc__item">
+          <button class="acc__btn" type="button" aria-expanded="false"><span>价格是怎么算的</span><span class="acc__sign"></span></button>
+          <div class="acc__p"><div><p>「7 天均价」= 报告期内的成交均价（含促销、含 Ozon 卡价），用于横向比较；「现价」= 抓取当天商品页的卡价。两者差异大，说明报告期内有调价或大促。价格均为 ₽，未扣佣金与物流。</p></div></div>
+        </div>
+        <div class="acc__item">
+          <button class="acc__btn" type="button" aria-expanded="false"><span>为什么只有 89 张图</span><span class="acc__sign"></span></button>
+          <div class="acc__p"><div><p>1 000 个 SKU 逐个抓图成本过高且易触发限流，因此每个类目只取成交额 Top 8 且页面可访问的款式；少数品牌商品页已下架或区域不可见，用同类目后续款式补位。品类统计仍基于全部 1 000 个 SKU，不受抽样影响。</p></div></div>
+        </div>
+        <div class="acc__item">
+          <button class="acc__btn" type="button" aria-expanded="false"><span>能拿它做什么 / 不能做什么</span><span class="acc__sign"></span></button>
+          <div class="acc__p"><div><p>可以做：判断各配饰类目的成交集中度、主流价格带、头部款式的主图风格与定价。不能做：直接推算利润（缺采购成本与佣金）、判断中国卖家占比（缺卖家身份）、预测未来价格。图片版权归各卖家，仅用于选品分析。</p></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__in">
+    <p>
+      数据源：Ozon 卖家端商品报告（7 天）＋ 商品页主图抓取。价格为报告期成交均价，非实时报价；商品页可能已调价或下架。
+      本页仅用于选品与定价参考，不构成经营建议。
+    </p>
+    <div class="foot__meta"><span>17 类目</span><span>1 000 SKU</span><span>89 主图</span><span>2026-12</span></div>
+  </div>
+</footer>
+
+<script>
+const DATA = {"truth":{"skus":1000,"rev":26460889,"units":1811,"med":13544,"brands":125,"sellers":111,"cats":17,"withimg":89},"cats":[{"cat":"帽子","group":"head","n":570,"rev":16985300,"units":1195,"share":0.6419020918004682,"med":13598,"p25":12397,"p75":15342,"min":10786,"max":36528,"brands":57,"models":8,"bands":[{"n":104,"rev":1859387},{"n":231,"rev":7541313},{"n":127,"rev":4271541},{"n":74,"rev":2095912},{"n":34,"rev":1217147}]},{"cat":"鸭舌帽","group":"head","n":103,"rev":2111002,"units":157,"share":0.07977819641660565,"med":13103,"p25":11848,"p75":15176,"min":10830,"max":23325,"brands":12,"models":8,"bands":[{"n":29,"rev":638244},{"n":39,"rev":804115},{"n":16,"rev":283844},{"n":13,"rev":255878},{"n":6,"rev":128921}]},{"cat":"头巾","group":"head","n":58,"rev":1735362,"units":91,"share":0.06558215032004405,"med":15626,"p25":12734,"p75":24201,"min":10893,"max":79698,"brands":13,"models":8,"bands":[{"n":13,"rev":336857},{"n":7,"rev":105585},{"n":11,"rev":194133},{"n":9,"rev":227335},{"n":18,"rev":871452}]},{"cat":"手套","group":"hand","n":78,"rev":1535913,"units":96,"share":0.058044648462113275,"med":12984,"p25":11892,"p75":15996,"min":10810,"max":60389,"brands":26,"models":7,"bands":[{"n":23,"rev":315914},{"n":28,"rev":462449},{"n":8,"rev":150554},{"n":6,"rev":112277},{"n":13,"rev":494719}]},{"cat":"围巾","group":"neck","n":51,"rev":910130,"units":62,"share":0.03439529185886385,"med":12644,"p25":11360,"p75":17345,"min":10772,"max":46720,"brands":25,"models":7,"bands":[{"n":21,"rev":304913},{"n":12,"rev":190878},{"n":3,"rev":44442},{"n":10,"rev":213405},{"n":5,"rev":156492}]},{"cat":"风帽","group":"head","n":25,"rev":868026,"units":57,"share":0.032804113270721934,"med":14688,"p25":12362,"p75":16407,"min":10853,"max":25160,"brands":8,"models":8,"bands":[{"n":5,"rev":158940},{"n":3,"rev":62785},{"n":9,"rev":248603},{"n":3,"rev":196748},{"n":5,"rev":200950}]},{"cat":"披肩","group":"neck","n":33,"rev":756276,"units":47,"share":0.028580899152707985,"med":14237,"p25":12522,"p75":19221,"min":10848,"max":37605,"brands":9,"models":8,"bands":[{"n":6,"rev":102712},{"n":9,"rev":169762},{"n":5,"rev":134978},{"n":6,"rev":127262},{"n":7,"rev":221562}]},{"cat":"带檐帽","group":"head","n":30,"rev":657684,"units":37,"share":0.02485494723930099,"med":16577,"p25":13457,"p75":20863,"min":11572,"max":32835,"brands":6,"models":8,"bands":[{"n":1,"rev":11572},{"n":8,"rev":102821},{"n":4,"rev":108592},{"n":8,"rev":193891},{"n":9,"rev":240808}]},{"cat":"连指手套","group":"hand","n":25,"rev":413979,"units":32,"share":0.01564493921576104,"med":12916,"p25":12028,"p75":13607,"min":10870,"max":16634,"brands":10,"models":8,"bands":[{"n":6,"rev":89666},{"n":16,"rev":262227},{"n":2,"rev":45452},{"n":1,"rev":16634},{"n":0,"rev":0}]},{"cat":"棒球帽","group":"head","n":11,"rev":192875,"units":15,"share":0.0072890597137533816,"med":12144,"p25":11035,"p75":15370,"min":11033,"max":17070,"brands":5,"models":8,"bands":[{"n":4,"rev":67154},{"n":4,"rev":76723},{"n":1,"rev":15370},{"n":2,"rev":33628},{"n":0,"rev":0}]},{"cat":"披巾","group":"neck","n":4,"rev":146031,"units":10,"share":0.005518748822082281,"med":14990,"p25":12014,"p75":26221,"min":11791,"max":26221,"brands":1,"models":4,"bands":[{"n":1,"rev":11791},{"n":1,"rev":72086},{"n":0,"rev":0},{"n":1,"rev":35933},{"n":1,"rev":26221}]},{"cat":"遮阳帽","group":"head","n":5,"rev":64185,"units":5,"share":0.0024256554645613,"med":11665,"p25":11387,"p75":13345,"min":11223,"max":16565,"brands":3,"models":4,"bands":[{"n":3,"rev":34275},{"n":1,"rev":13345},{"n":0,"rev":0},{"n":1,"rev":16565},{"n":0,"rev":0}]},{"cat":"无指手套","group":"hand","n":2,"rev":25428,"units":2,"share":0.0009609654460211068,"med":12714,"p25":11866,"p75":13562,"min":11866,"max":13562,"brands":2,"models":1,"bands":[{"n":1,"rev":11866},{"n":1,"rev":13562},{"n":0,"rev":0},{"n":0,"rev":0},{"n":0,"rev":0}]},{"cat":"发箍","group":"head","n":2,"rev":24170,"units":2,"share":0.000913423581497961,"med":12085,"p25":11494,"p75":12676,"min":11494,"max":12676,"brands":2,"models":1,"bands":[{"n":1,"rev":11494},{"n":1,"rev":12676},{"n":0,"rev":0},{"n":0,"rev":0},{"n":0,"rev":0}]},{"cat":"暖手包","group":"hand","n":1,"rev":11900,"units":1,"share":0.000449720340083812,"med":11900,"p25":11900,"p75":11900,"min":11900,"max":11900,"brands":1,"models":1,"bands":[{"n":1,"rev":11900},{"n":0,"rev":0},{"n":0,"rev":0},{"n":0,"rev":0},{"n":0,"rev":0}]},{"cat":"毛皮耳罩","group":"head","n":1,"rev":11530,"units":1,"share":0.00043573743875347496,"med":11530,"p25":11530,"p75":11530,"min":11530,"max":11530,"brands":1,"models":0,"bands":[{"n":1,"rev":11530},{"n":0,"rev":0},{"n":0,"rev":0},{"n":0,"rev":0},{"n":0,"rev":0}]},{"cat":"领带","group":"formal","n":1,"rev":11098,"units":1,"share":0.0004194114566596761,"med":11098,"p25":11098,"p75":11098,"min":11098,"max":11098,"brands":1,"models":0,"bands":[{"n":1,"rev":11098},{"n":0,"rev":0},{"n":0,"rev":0},{"n":0,"rev":0},{"n":0,"rev":0}]}],"groups":[{"key":"head","label":"头部穿搭","cats":9,"n":805,"rev":22650134,"units":1560,"share":0.855985375245707,"med":13641},{"key":"hand","label":"手部保暖","cats":4,"n":106,"rev":1987220,"units":131,"share":0.07510027346397924,"med":12937},{"key":"neck","label":"颈部围裹","cats":3,"n":88,"rev":1812437,"units":119,"share":0.06849493983365412,"med":13213},{"key":"formal","label":"正装点缀","cats":1,"n":1,"rev":11098,"units":1,"share":0.0004194114566596761,"med":11098}],"products":[{"sku":"2137445363","cat":"头巾","title":"Foulard Оренбургский пуховый платок","brand":"Оренбургский пуховый платок","seller":"ORENSHAL","price":32278,"min":30560,"units":5,"rev":161390,"rating":4.9,"reviews":264,"buyout":80,"stock":0,"scheme":"FBO,FBS","created":"2025-05-15","url":"https://www.ozon.ru/product/2137445363","flag":"","img":"ozon-assets/2137445363.jpg","cur":33227,"imgs":8,"mat":"козий пух 72%, ПА 28%","country":"Россия"},{"sku":"3734125783","cat":"头巾","title":"Foulard ORENSHAL","brand":"ORENSHAL","seller":"ORENSHAL","price":11154,"min":9510,"units":12,"rev":133850,"rating":4.9,"reviews":94,"buyout":83.3,"stock":86,"scheme":"FBO,FBS","created":"2026-03-24","url":"https://www.ozon.ru/product/3734125783","flag":"Топ-50% по продажам","img":"ozon-assets/3734125783.jpg","cur":12306,"imgs":26,"mat":"45% козий пух, 55% Па","country":"Россия"},{"sku":"2104539362","cat":"头巾","title":"Foulard Оренбургский пуховый платок","brand":"Оренбургский пуховый платок","seller":"ORENSHAL","price":79698,"min":79698,"units":1,"rev":79698,"rating":4.9,"reviews":11,"buyout":100,"stock":11,"scheme":"FBO,FBS","created":"2025-05-07","url":"https://www.ozon.ru/product/2104539362","flag":"Лидер по продажам","img":"ozon-assets/2104539362.jpg","cur":79704,"imgs":27,"mat":"козий пух 65%, ПА 35%","country":"Россия"},{"sku":"2037511969","cat":"头巾","title":"Foulard Оренбургский пуховый платок","brand":"Оренбургский пуховый платок","seller":"ORENSHAL","price":25366,"min":23213,"units":3,"rev":76098,"rating":4.9,"reviews":103,"buyout":66.6,"stock":188,"scheme":"FBO,FBS","created":"2025-04-16","url":"https://www.ozon.ru/product/2037511969","flag":"Лидер по продажам","img":"ozon-assets/2037511969.jpg","cur":24375,"imgs":27,"mat":"козий пух 40%,ПА 30%, ПАН 30%","country":"Россия"},{"sku":"2104538910","cat":"头巾","title":"Foulard Оренбургский пуховый платок","brand":"Оренбургский пуховый платок","seller":"ORENSHAL","price":33314,"min":32058,"units":2,"rev":66628,"rating":4.9,"reviews":142,"buyout":100,"stock":70,"scheme":"FBO,FBS","created":"2025-05-07","url":"https://www.ozon.ru/product/2104538910","flag":"Лидер по продажам","img":"ozon-assets/2104538910.jpg","cur":32920,"imgs":27,"mat":"72% козий пух, 28% Па","country":"Россия"},{"sku":"2037512929","cat":"头巾","title":"Foulard Оренбургский пуховый платок","brand":"Оренбургский пуховый платок","seller":"ORENSHAL","price":62384,"min":62384,"units":1,"rev":62384,"rating":4.7,"reviews":14,"buyout":100,"stock":25,"scheme":"FBO","created":"2025-04-16","url":"https://www.ozon.ru/product/2037512929","flag":"Лидер по продажам","img":"ozon-assets/2037512929.jpg","cur":61503,"imgs":27,"mat":"67% козий пух, 33% ПА","country":"Россия"},{"sku":"2192531426","cat":"头巾","title":"Foulard Оренбургский пуховый платок","brand":"Оренбургский пуховый платок","seller":"ORENSHAL","price":27677,"min":25764,"units":2,"rev":55353,"rating":4.9,"reviews":86,"buyout":100,"stock":49,"scheme":"FBO,FBS","created":"2025-05-27","url":"https://www.ozon.ru/product/2192531426","flag":"Топ-50% по продажам","img":"ozon-assets/2192531426.jpg","cur":30818,"imgs":27,"mat":"козий пух 72%, ПА 28%","country":"Россия"},{"sku":"1965972355","cat":"头巾","title":"Foulard Оренбургский пуховый платок","brand":"Оренбургский пуховый платок","seller":"ORENSHAL","price":17581,"min":16796,"units":3,"rev":52743,"rating":4.9,"reviews":319,"buyout":33.3,"stock":275,"scheme":"FBO,FBS","created":"2025-03-24","url":"https://www.ozon.ru/product/1965972355","flag":"Лидер по продажам","img":"ozon-assets/1965972355.jpg","cur":18535,"imgs":27,"mat":"Козий пух 40%, ПА 30%, ПАН 30%","country":"Россия"},{"sku":"1843368360","cat":"手套","title":"Gloves Hestra","brand":"Hestra","seller":"Ratio Tactical","price":60389,"min":60389,"units":1,"rev":60389,"rating":5,"reviews":0,"buyout":0,"stock":2,"scheme":"FBO,FBS","created":"2025-01-22","url":"https://www.ozon.ru/product/1843368360","flag":"Лидер по продажам","img":"ozon-assets/1843368360.jpg","cur":61371,"imgs":10,"mat":"","country":""},{"sku":"1843368290","cat":"手套","title":"Gloves Hestra","brand":"Hestra","seller":"Ratio Tactical","price":29348,"min":28899,"units":2,"rev":58695,"rating":5,"reviews":0,"buyout":0,"stock":1,"scheme":"FBO","created":"2025-01-22","url":"https://www.ozon.ru/product/1843368290","flag":"Лидер по продажам","img":"ozon-assets/1843368290.jpg","cur":26453,"imgs":8,"mat":"","country":""},{"sku":"1843368152","cat":"手套","title":"Gloves Hestra","brand":"Hestra","seller":"Ratio Tactical","price":24740,"min":24605,"units":2,"rev":49480,"rating":5,"reviews":0,"buyout":0,"stock":1,"scheme":"FBO","created":"2025-01-22","url":"https://www.ozon.ru/product/1843368152","flag":"Лидер по продажам","img":"ozon-assets/1843368152.jpg","cur":22638,"imgs":9,"mat":"","country":""},{"sku":"2626039352","cat":"手套","title":"Gloves MICHEL KATANA","brand":"MICHEL KATANA","seller":"MICHEL KATANA","price":34732,"min":34732,"units":1,"rev":34732,"rating":5,"reviews":0,"buyout":100,"stock":3,"scheme":"FBS","created":"2025-08-06","url":"https://www.ozon.ru/product/2626039352","flag":"Лидер по продажам","img":"ozon-assets/2626039352.jpg","imgs":6,"cur":37965,"mat":"100% кожа","country":"Венгрия"},{"sku":"1765248058","cat":"手套","title":"Gloves Eleganzza","brand":"Eleganzza","seller":"Eleganzza","price":11064,"min":10919,"units":3,"rev":33191,"rating":4.8,"reviews":0,"buyout":33.3,"stock":20,"scheme":"FBS","created":"2024-11-22","url":"https://www.ozon.ru/product/1765248058","flag":"Топ-50% по продажам","img":"ozon-assets/1765248058.jpg","imgs":4,"cur":11390,"mat":"100% кожа оленя","country":"Китай"},{"sku":"2616761449","cat":"手套","title":"Gloves MICHEL KATANA","brand":"MICHEL KATANA","seller":"MICHEL KATANA","price":31535,"min":31535,"units":1,"rev":31535,"rating":0,"reviews":0,"buyout":100,"stock":10,"scheme":"FBS","created":"2025-08-05","url":"https://www.ozon.ru/product/2616761449","flag":"","img":"ozon-assets/2616761449.jpg","imgs":7,"cur":34491,"mat":"100% кожа","country":"Венгрия"},{"sku":"1843375605","cat":"手套","title":"Gloves Hestra","brand":"Hestra","seller":"Ratio Tactical","price":29420,"min":29420,"units":1,"rev":29420,"rating":5,"reviews":0,"buyout":0,"stock":7,"scheme":"FBO,FBS","created":"2025-01-22","url":"https://www.ozon.ru/product/1843375605","flag":"","img":"ozon-assets/1843375605.jpg","imgs":8,"cur":26122,"mat":"","country":""},{"sku":"5351571429","cat":"围巾","title":"Scarf Karl Lagerfeld","brand":"Karl Lagerfeld","seller":"Ozon","price":11326,"min":6408,"units":3,"rev":33978,"rating":0,"reviews":0,"buyout":0,"stock":0,"scheme":"FBO","created":"2026-08-05","url":"https://www.ozon.ru/product/5351571429","flag":"","img":"ozon-assets/5351571429.jpg","cur":14841,"imgs":4,"mat":"77% полиэстер,11% полиамид,8% шерсть,4% эластан","country":"Россия"},{"sku":"3142627215","cat":"围巾","title":"Scarf Gucci","brand":"Gucci","seller":"POIZON(ДЭВУ) Boutique","price":24458,"min":24458,"units":1,"rev":24458,"rating":0,"reviews":0,"buyout":100,"stock":0,"scheme":"FBS","created":"2025-11-22","url":"https://www.ozon.ru/product/3142627215","flag":"Лидер по продажам","img":"ozon-assets/3142627215.jpg","imgs":7,"cur":24387,"mat":"","country":"Италия"},{"sku":"5008542007","cat":"围巾","title":"Scarf ECCO","brand":"ECCO","seller":"ECCO","price":11332,"min":10574,"units":2,"rev":22665,"rating":5,"reviews":1,"buyout":50,"stock":4,"scheme":"FBO","created":"2026-07-09","url":"https://www.ozon.ru/product/5008542007","flag":"Топ-50% по продажам","img":"ozon-assets/5008542007.jpg","imgs":3,"cur":12341,"mat":"70% шерсть, 30% кашемир","country":"Китай"},{"sku":"3245565546","cat":"围巾","title":"Scarf Maison David PARIS","brand":"Maison David PARIS","seller":"Rendez-Vous","price":11211,"min":10285,"units":2,"rev":22422,"rating":4.9,"reviews":0,"buyout":50,"stock":13,"scheme":"FBO,FBS","created":"2025-12-16","url":"https://www.ozon.ru/product/3245565546","flag":"Топ-50% по продажам","img":"ozon-assets/3245565546.jpg","imgs":2,"cur":10332,"mat":"кашемир 100%","country":"Китай"},{"sku":"4932790526","cat":"围巾","title":"Scarf EA7","brand":"EA7","seller":"Ozon","price":11093,"min":11036,"units":2,"rev":22186,"rating":0,"reviews":0,"buyout":0,"stock":0,"scheme":"FBO","created":"2026-07-02","url":"https://www.ozon.ru/product/4932790526","flag":"","img":"ozon-assets/4932790526.jpg","imgs":5,"cur":11286,"mat":"Вискоза 76% Полиэстер 24%","country":"Китай"},{"sku":"5828146813","cat":"围巾","title":"Scarf ELISABETTA FRANCHI","brand":"ELISABETTA FRANCHI","seller":"BeautyWelt","price":18164,"min":18164,"units":1,"rev":18164,"rating":0,"reviews":0,"buyout":0,"stock":0,"scheme":"FBS","created":"2026-09-18","url":"https://www.ozon.ru/product/5828146813","flag":"","img":"ozon-assets/5828146813.jpg","imgs":5,"cur":18136,"mat":"Состав материала указан на бирке.","country":"Китай"},{"sku":"5548735549","cat":"围巾","title":"Scarf BY FAR","brand":"BY FAR","seller":"Sportа","price":17902,"min":17902,"units":1,"rev":17902,"rating":0,"reviews":0,"buyout":100,"stock":0,"scheme":"FBS","created":"2026-08-21","url":"https://www.ozon.ru/product/5548735549","flag":"","img":"ozon-assets/5548735549.jpg","imgs":3,"cur":17894,"mat":"Состав материала указан на бирке.","country":"Не указана"},{"sku":"1114799122","cat":"披肩","title":"Tippet SHAPOGORSK","brand":"SHAPOGORSK","seller":"SHAPOGORSK Женские","price":15454,"min":14546,"units":5,"rev":77271,"rating":4.7,"reviews":47,"buyout":80,"stock":3,"scheme":"FBO,FBS","created":"2023-08-02","url":"https://www.ozon.ru/product/1114799122","flag":"Лидер по продажам","img":"ozon-assets/1114799122.jpg","cur":15837,"imgs":12,"mat":"Натуральный мех скандинавской норки","country":"Россия"},{"sku":"2013427193","cat":"披肩","title":"Tippet Оренбургский пуховый платок","brand":"Оренбургский пуховый платок","seller":"ORENSHAL","price":24949,"min":23762,"units":2,"rev":49898,"rating":4.8,"reviews":29,"buyout":100,"stock":0,"scheme":"FBO,FBS","created":"2025-04-09","url":"https://www.ozon.ru/product/2013427193","flag":"","img":"ozon-assets/2013427193.jpg","cur":24390,"imgs":27,"mat":"52% козий пух, 48% ПА","country":"Россия"},{"sku":"2065853698","cat":"披肩","title":"Tippet Оренбургский пуховый платок","brand":"Оренбургский пуховый платок","seller":"ORENSHAL","price":21713,"min":19581,"units":2,"rev":43426,"rating":4.8,"reviews":43,"buyout":100,"stock":27,"scheme":"FBO","created":"2025-04-24","url":"https://www.ozon.ru/product/2065853698","flag":"Лидер по продажам","img":"ozon-assets/2065853698.jpg","cur":24455,"imgs":27,"mat":"52% козий пух, 48% ПА","country":"Россия"},{"sku":"2104537844","cat":"披肩","title":"Tippet Оренбургский пуховый платок","brand":"Оренбургский пуховый платок","seller":"ORENSHAL","price":37605,"min":37605,"units":1,"rev":37605,"rating":4.9,"reviews":25,"buyout":0,"stock":18,"scheme":"FBO","created":"2025-05-07","url":"https://www.ozon.ru/product/2104537844","flag":"Лидер по продажам","img":"ozon-assets/2104537844.jpg","cur":35281,"imgs":27,"mat":"72% козий пух; 28% ПА","country":"Россия"},{"sku":"2854984026","cat":"披肩","title":"Tippet","brand":"без бренда","seller":"МНОГО МЕХА","price":17852,"min":16830,"units":2,"rev":35703,"rating":4.9,"reviews":4,"buyout":100,"stock":992,"scheme":"FBS","created":"2025-09-15","url":"https://www.ozon.ru/product/2854984026","flag":"Топ-50% по продажам","img":"ozon-assets/2854984026.jpg","cur":20688,"imgs":5,"mat":"мех песца","country":"Россия"},{"sku":"1965971861","cat":"披肩","title":"Tippet Оренбургский пуховый платок","brand":"Оренбургский пуховый платок","seller":"ORENSHAL","price":25258,"min":25258,"units":1,"rev":25258,"rating":4.9,"reviews":42,"buyout":100,"stock":0,"scheme":"FBO,FBS","created":"2025-03-24","url":"https://www.ozon.ru/product/1965971861","flag":"","img":"ozon-assets/1965971861.jpg","imgs":27,"cur":27096,"mat":"72% козий пух; 28% ПА","country":"Россия"},{"sku":"2065853680","cat":"披肩","title":"Tippet Оренбургский пуховый платок","brand":"Оренбургский пуховый платок","seller":"ORENSHAL","price":23603,"min":23603,"units":1,"rev":23603,"rating":4.8,"reviews":16,"buyout":100,"stock":13,"scheme":"FBO,FBS","created":"2025-04-24","url":"https://www.ozon.ru/product/2065853680","flag":"Топ-50% по продажам","img":"ozon-assets/2065853680.jpg","imgs":27,"cur":24857,"mat":"52% козий пух, 48% ПА","country":"Россия"},{"sku":"2443273524","cat":"披肩","title":"Tippet Оренбургский пуховый платок","brand":"Оренбургский пуховый платок","seller":"ORENSHAL","price":21201,"min":21201,"units":1,"rev":21201,"rating":4.9,"reviews":119,"buyout":100,"stock":201,"scheme":"FBO,FBS","created":"2025-07-10","url":"https://www.ozon.ru/product/2443273524","flag":"","img":"ozon-assets/2443273524.jpg","imgs":27,"cur":19807,"mat":"козий пух 72%, ПА 28%","country":"Россия"},{"sku":"5518664000","cat":"帽子","title":"Beanie Hat","brand":"без бренда","seller":"Меховая История","price":13940,"min":12690,"units":24,"rev":334558,"rating":4.9,"reviews":6,"buyout":83.3,"stock":32,"scheme":"FBO,FBS","created":"2026-08-18","url":"https://www.ozon.ru/product/5518664000","flag":"Лидер по продажам","img":"ozon-assets/5518664000.jpg","cur":14262,"imgs":4,"mat":"мех норки 100%","country":"Россия"},{"sku":"5914360809","cat":"帽子","title":"Beanie Hat","brand":"без бренда","seller":"Меховая История","price":12399,"min":10800,"units":13,"rev":161186,"rating":4.9,"reviews":0,"buyout":76.9,"stock":39,"scheme":"FBO,FBS","created":"2026-09-28","url":"https://www.ozon.ru/product/5914360809","flag":"Лидер по продажам","img":"ozon-assets/5914360809.jpg","cur":15452,"imgs":5,"mat":"мех норки 100%","country":"Россия"},{"sku":"5518664074","cat":"帽子","title":"Beanie Hat","brand":"без бренда","seller":"Меховая История","price":14217,"min":12848,"units":10,"rev":142174,"rating":4.9,"reviews":1,"buyout":70,"stock":40,"scheme":"FBO,FBS","created":"2026-08-18","url":"https://www.ozon.ru/product/5518664074","flag":"Топ-10% по продажам","img":"ozon-assets/5518664074.jpg","cur":14215,"imgs":3,"mat":"мех норки 100%","country":"Россия"},{"sku":"1766138680","cat":"帽子","title":"Beanie Hat Globalfur","brand":"Globalfur","seller":"Globalfur","price":15514,"min":13374,"units":9,"rev":139624,"rating":4.8,"reviews":10,"buyout":55.5,"stock":7,"scheme":"FBS","created":"2024-11-24","url":"https://www.ozon.ru/product/1766138680","flag":"Топ-10% по продажам","img":"ozon-assets/1766138680.jpg","cur":16790,"imgs":9,"mat":"натуральный мех норки","country":"Россия"},{"sku":"6022483154","cat":"帽子","title":"Beanie Hat","brand":"без бренда","seller":"Меховая История","price":12467,"min":11466,"units":11,"rev":137142,"rating":5,"reviews":1,"buyout":72.7,"stock":36,"scheme":"FBO,FBS","created":"2026-10-13","url":"https://www.ozon.ru/product/6022483154","flag":"Super; Топ-10% по продажам","img":"ozon-assets/6022483154.jpg","cur":14533,"imgs":3,"mat":"мех норки 100%","country":"Россия"},{"sku":"6022482469","cat":"帽子","title":"Beanie Hat","brand":"без бренда","seller":"Меховая История","price":12857,"min":11794,"units":10,"rev":128571,"rating":5,"reviews":0,"buyout":90,"stock":40,"scheme":"FBO,FBS","created":"2026-10-13","url":"https://www.ozon.ru/product/6022482469","flag":"Super; Топ-10% по продажам","img":"ozon-assets/6022482469.jpg","cur":14396,"imgs":2,"mat":"мех норки 100%","country":"Россия"},{"sku":"5518663971","cat":"帽子","title":"Beanie Hat","brand":"без бренда","seller":"Меховая История","price":14161,"min":12848,"units":9,"rev":127453,"rating":4.9,"reviews":2,"buyout":66.6,"stock":39,"scheme":"FBO,FBS","created":"2026-08-18","url":"https://www.ozon.ru/product/5518663971","flag":"Топ-50% по продажам","img":"ozon-assets/5518663971.jpg","imgs":3,"cur":14068,"mat":"мех норки 100%","country":"Россия"},{"sku":"1121275533","cat":"帽子","title":"Beanie Hat SHAPOGORSK","brand":"SHAPOGORSK","seller":"SHAPOGORSK Женские","price":14560,"min":12856,"units":8,"rev":116478,"rating":4.9,"reviews":9,"buyout":75,"stock":3,"scheme":"FBO,FBS","created":"2023-08-06","url":"https://www.ozon.ru/product/1121275533","flag":"Топ-50% по продажам","img":"ozon-assets/1121275533.jpg","imgs":7,"cur":16052,"mat":"Натуральный мех скандинавской норки","country":"Россия"},{"sku":"2720467760","cat":"带檐帽","title":"Hat Bailey","brand":"Bailey","seller":"HATS AND CAPS","price":23551,"min":22499,"units":2,"rev":47101,"rating":5,"reviews":0,"buyout":0,"stock":2,"scheme":"FBS","created":"2025-08-20","url":"https://www.ozon.ru/product/2720467760","flag":"Лидер по продажам","img":"ozon-assets/2720467760.jpg","cur":25453,"imgs":8,"mat":"100% шерсть / подклад: 100% полиэстер","country":"США"},{"sku":"1853192970","cat":"带檐帽","title":"Hat Anna Andrienko millinery","brand":"Anna Andrienko millinery","seller":"Anna Andrienko Millinery","price":18592,"min":18416,"units":2,"rev":37184,"rating":5,"reviews":6,"buyout":100,"stock":1,"scheme":"FBS","created":"2025-01-31","url":"https://www.ozon.ru/product/1853192970","flag":"Топ-50% по продажам","img":"ozon-assets/1853192970.jpg","cur":15278,"imgs":3,"mat":"100% шерсть меринос","country":"Россия"},{"sku":"3191950033","cat":"带檐帽","title":"Hat ArKgreat","brand":"ArKgreat","seller":"ArKgreat","price":17641,"min":16227,"units":2,"rev":35282,"rating":5,"reviews":1,"buyout":50,"stock":2,"scheme":"FBO,FBS","created":"2025-12-03","url":"https://www.ozon.ru/product/3191950033","flag":"Топ-50% по продажам","img":"ozon-assets/3191950033.jpg","cur":17707,"imgs":16,"mat":"100%","country":"Россия"},{"sku":"298940250","cat":"带檐帽","title":"Hat ArKgreat","brand":"ArKgreat","seller":"ArKgreat","price":17150,"min":16108,"units":2,"rev":34300,"rating":5,"reviews":7,"buyout":100,"stock":2,"scheme":"FBO,FBS","created":"2021-08-04","url":"https://www.ozon.ru/product/298940250","flag":"Топ-50% по продажам","img":"ozon-assets/298940250.jpg","cur":16841,"imgs":10,"mat":"100%","country":"Россия"},{"sku":"653866226","cat":"带檐帽","title":"Hat ArKgreat","brand":"ArKgreat","seller":"ArKgreat","price":15828,"min":15805,"units":2,"rev":31655,"rating":5,"reviews":15,"buyout":0,"stock":5,"scheme":"FBO,FBS","created":"2022-07-27","url":"https://www.ozon.ru/product/653866226","flag":"","img":"ozon-assets/653866226.jpg","cur":17228,"imgs":10,"mat":"100%","country":"Россия"},{"sku":"1765340157","cat":"带檐帽","title":"Hat Bailey","brand":"Bailey","seller":"HATS AND CAPS","price":26147,"min":26147,"units":1,"rev":26147,"rating":5,"reviews":0,"buyout":0,"stock":1,"scheme":"FBS","created":"2024-11-22","url":"https://www.ozon.ru/product/1765340157","flag":"Лидер по продажам","img":"ozon-assets/1765340157.jpg","cur":26531,"imgs":8,"mat":"100% шерсть","country":"США"},{"sku":"1765342465","cat":"带檐帽","title":"Hat Bailey","brand":"Bailey","seller":"HATS AND CAPS","price":25676,"min":25676,"units":1,"rev":25676,"rating":0,"reviews":1,"buyout":100,"stock":3,"scheme":"FBS","created":"2024-11-22","url":"https://www.ozon.ru/product/1765342465","flag":"","img":"ozon-assets/1765342465.jpg","imgs":8,"cur":28687,"mat":"100% шерсть","country":"США"},{"sku":"714608899","cat":"带檐帽","title":"Hat Bailey","brand":"Bailey","seller":"HATS AND CAPS","price":20863,"min":20863,"units":1,"rev":20863,"rating":0,"reviews":0,"buyout":100,"stock":6,"scheme":"FBS","created":"2022-09-15","url":"https://www.ozon.ru/product/714608899","flag":"","img":"ozon-assets/714608899.jpg","imgs":8,"cur":23392,"mat":"100% шерсть","country":"США"},{"sku":"893535488","cat":"披巾","title":"Shawl Оренбургский пуховый платок","brand":"Оренбургский пуховый платок","seller":"ОренбургШаль","price":12014,"min":11404,"units":6,"rev":72086,"rating":5,"reviews":17,"buyout":66.6,"stock":11,"scheme":"FBO,FBS","created":"2023-03-14","url":"https://www.ozon.ru/product/893535488","flag":"Лидер по продажам","img":"ozon-assets/893535488.jpg","cur":13384,"imgs":10,"mat":"Козий пух; хлопок","country":"Россия"},{"sku":"397403511","cat":"披巾","title":"Shawl Оренбургский пуховый платок","brand":"Оренбургский пуховый платок","seller":"ОренбургШаль","price":17966,"min":17796,"units":2,"rev":35933,"rating":4.8,"reviews":35,"buyout":100,"stock":4,"scheme":"FBO,FBS","created":"2021-11-23","url":"https://www.ozon.ru/product/397403511","flag":"Лидер по продажам","img":"ozon-assets/397403511.jpg","cur":18635,"imgs":14,"mat":"Козий пух; хлопок","country":"Россия"},{"sku":"1762720147","cat":"披巾","title":"Shawl Оренбургский пуховый платок","brand":"Оренбургский пуховый платок","seller":"ОренбургШаль","price":26221,"min":26221,"units":1,"rev":26221,"rating":5,"reviews":19,"buyout":0,"stock":21,"scheme":"FBO,FBS","created":"2024-11-20","url":"https://www.ozon.ru/product/1762720147","flag":"Лидер по продажам","img":"ozon-assets/1762720147.jpg","cur":27373,"imgs":12,"mat":"Козий пух; хлопок","country":"Россия"},{"sku":"881835788","cat":"披巾","title":"Shawl Оренбургский пуховый платок","brand":"Оренбургский пуховый платок","seller":"ОренбургШаль","price":11791,"min":11791,"units":1,"rev":11791,"rating":4.8,"reviews":3,"buyout":100,"stock":1,"scheme":"FBO,FBS","created":"2023-03-03","url":"https://www.ozon.ru/product/881835788","flag":"Super","img":"ozon-assets/881835788.jpg","cur":12469,"imgs":13,"mat":"Козий пух; хлопок","country":"Россия"},{"sku":"1119752818","cat":"风帽","title":"Bonnet SHAPOGORSK","brand":"SHAPOGORSK","seller":"SHAPOGORSK Женские","price":16407,"min":16336,"units":4,"rev":65628,"rating":4.9,"reviews":11,"buyout":0,"stock":2,"scheme":"FBO,FBS","created":"2023-08-04","url":"https://www.ozon.ru/product/1119752818","flag":"Топ-50% по продажам","img":"ozon-assets/1119752818.jpg","cur":17076,"imgs":8,"mat":"Натуральный мех скандинавской норки","country":"Россия"},{"sku":"6123665571","cat":"风帽","title":"Bonnet FALKE","brand":"FALKE","seller":"FALKE","price":11705,"min":10510,"units":5,"rev":58526,"rating":5,"reviews":0,"buyout":100,"stock":19,"scheme":"FBO,FBS","created":"2026-10-23","url":"https://www.ozon.ru/product/6123665571","flag":"Топ-50% по продажам","img":"ozon-assets/6123665571.jpg","cur":null,"imgs":4,"mat":"Шерсть 100%","country":"Китай"},{"sku":"4319598308","cat":"风帽","title":"Bonnet","brand":"без бренда","seller":"Зимушка","price":16831,"min":16761,"units":2,"rev":33662,"rating":5,"reviews":0,"buyout":50,"stock":1,"scheme":"FBS","created":"2026-05-15","url":"https://www.ozon.ru/product/4319598308","flag":"","img":"ozon-assets/4319598308.jpg","cur":17839,"imgs":3,"mat":"мех песца","country":"Россия"},{"sku":"4392276823","cat":"风帽","title":"Bonnet","brand":"без бренда","seller":"Зимушка","price":25160,"min":25160,"units":1,"rev":25160,"rating":0,"reviews":0,"buyout":100,"stock":1,"scheme":"FBS","created":"2026-05-21","url":"https://www.ozon.ru/product/4392276823","flag":"Лидер по продажам","img":"ozon-assets/4392276823.jpg","imgs":4,"cur":28161,"mat":"мех норки, замша(кожа)","country":"Россия"},{"sku":"4392475779","cat":"风帽","title":"Bonnet","brand":"без бренда","seller":"Зимушка","price":24214,"min":24214,"units":1,"rev":24214,"rating":0,"reviews":0,"buyout":100,"stock":1,"scheme":"FBS","created":"2026-05-21","url":"https://www.ozon.ru/product/4392475779","flag":"","img":"ozon-assets/4392475779.jpg","imgs":5,"cur":27026,"mat":"мех норки, замша(кожа)","country":"Россия"},{"sku":"6123665991","cat":"风帽","title":"Bonnet FALKE","brand":"FALKE","seller":"FALKE","price":12091,"min":11672,"units":2,"rev":24182,"rating":5,"reviews":1,"buyout":100,"stock":34,"scheme":"FBO,FBS","created":"2026-10-23","url":"https://www.ozon.ru/product/6123665991","flag":"","img":"ozon-assets/6123665991.jpg","imgs":4,"cur":null,"mat":"Шерсть 100%","country":"Китай"},{"sku":"4392856403","cat":"风帽","title":"Bonnet","brand":"без бренда","seller":"Зимушка","price":24126,"min":24126,"units":1,"rev":24126,"rating":0,"reviews":0,"buyout":100,"stock":0,"scheme":"FBS","created":"2026-05-21","url":"https://www.ozon.ru/product/4392856403","flag":"","img":"ozon-assets/4392856403.jpg","imgs":4,"cur":27026,"mat":"мех норки, замша(кожа)","country":"Россия"},{"sku":"959283114","cat":"风帽","title":"Bonnet SHAPOGORSK","brand":"SHAPOGORSK","seller":"SHAPOGORSK Женские","price":22860,"min":22860,"units":1,"rev":22860,"rating":4.9,"reviews":8,"buyout":100,"stock":3,"scheme":"FBO,FBS","created":"2023-04-28","url":"https://www.ozon.ru/product/959283114","flag":"","img":"ozon-assets/959283114.jpg","imgs":12,"cur":23222,"mat":"Мех скандинавской норки","country":"Россия"},{"sku":"1196812168","cat":"鸭舌帽","title":"Cap SHAPOGORSK","brand":"SHAPOGORSK","seller":"SHAPOGORSK Женские","price":11466,"min":9894,"units":10,"rev":114655,"rating":5,"reviews":41,"buyout":60,"stock":4,"scheme":"FBO,FBS","created":"2023-09-18","url":"https://www.ozon.ru/product/1196812168","flag":"Лидер по продажам","img":"ozon-assets/1196812168.jpg","cur":12392,"imgs":9,"mat":"Натуральный мех скандинавской норки","country":"Россия"},{"sku":"1446570547","cat":"鸭舌帽","title":"Cap SHAPOGORSK","brand":"SHAPOGORSK","seller":"SHAPOGORSK Женские","price":13015,"min":12704,"units":5,"rev":65077,"rating":5,"reviews":10,"buyout":60,"stock":3,"scheme":"FBO,FBS","created":"2024-03-02","url":"https://www.ozon.ru/product/1446570547","flag":"Лидер по продажам","img":"ozon-assets/1446570547.jpg","cur":13154,"imgs":8,"mat":"Натуральный мех скандинавской норки","country":"Россия"},{"sku":"960082297","cat":"鸭舌帽","title":"Cap SHAPOGORSK","brand":"SHAPOGORSK","seller":"SHAPOGORSK Женские","price":11517,"min":11015,"units":5,"rev":57586,"rating":5,"reviews":40,"buyout":60,"stock":5,"scheme":"FBO,FBS","created":"2023-04-29","url":"https://www.ozon.ru/product/960082297","flag":"Топ-50% по продажам","img":"ozon-assets/960082297.jpg","cur":13167,"imgs":14,"mat":"Натуральный мех скандинавской норки","country":"Россия"},{"sku":"960208337","cat":"鸭舌帽","title":"Cap SHAPOGORSK","brand":"SHAPOGORSK","seller":"SHAPOGORSK Женские","price":12970,"min":12512,"units":4,"rev":51880,"rating":5,"reviews":10,"buyout":100,"stock":0,"scheme":"FBO,FBS","created":"2023-04-29","url":"https://www.ozon.ru/product/960208337","flag":"","img":"ozon-assets/960208337.jpg","cur":13693,"imgs":13,"mat":"Натуральный мех скандинавской норки","country":"Россия"},{"sku":"1446570545","cat":"鸭舌帽","title":"Cap SHAPOGORSK","brand":"SHAPOGORSK","seller":"SHAPOGORSK Женские","price":11870,"min":11312,"units":4,"rev":47482,"rating":5,"reviews":19,"buyout":75,"stock":0,"scheme":"FBO,FBS","created":"2024-03-02","url":"https://www.ozon.ru/product/1446570545","flag":"","img":"ozon-assets/1446570545.jpg","cur":12283,"imgs":9,"mat":"Натуральный мех скандинавской норки","country":"Россия"},{"sku":"1101372361","cat":"鸭舌帽","title":"Cap SHAPOGORSK","brand":"SHAPOGORSK","seller":"SHAPOGORSK Женские","price":10957,"min":9710,"units":4,"rev":43830,"rating":5,"reviews":18,"buyout":75,"stock":0,"scheme":"FBO,FBS","created":"2023-07-27","url":"https://www.ozon.ru/product/1101372361","flag":"Топ-50% по продажам","img":"ozon-assets/1101372361.jpg","cur":12110,"imgs":12,"mat":"Натуральный мех скандинавской норки","country":"Россия"},{"sku":"6249341039","cat":"鸭舌帽","title":"Cap STETSON","brand":"STETSON","seller":"HATS AND CAPS","price":19135,"min":17123,"units":2,"rev":38269,"rating":0,"reviews":0,"buyout":50,"stock":0,"scheme":"FBO,FBS","created":"2026-11-05","url":"https://www.ozon.ru/product/6249341039","flag":"","img":"ozon-assets/6249341039.jpg","cur":19860,"imgs":8,"mat":"100% шерсть / подклад: 100% хлопок","country":"Болгария"},{"sku":"1119776067","cat":"鸭舌帽","title":"Cap SHAPOGORSK","brand":"SHAPOGORSK","seller":"SHAPOGORSK Женские","price":12128,"min":11116,"units":3,"rev":36383,"rating":5,"reviews":24,"buyout":33.3,"stock":5,"scheme":"FBO,FBS","created":"2023-08-04","url":"https://www.ozon.ru/product/1119776067","flag":"Топ-50% по продажам","img":"ozon-assets/1119776067.jpg","imgs":8,"cur":13254,"mat":"Натуральный мех скандинавской норки","country":"Россия"},{"sku":"1121336177","cat":"棒球帽","title":"Baseball Cap SHAPOGORSK","brand":"SHAPOGORSK","seller":"SHAPOGORSK Женские","price":13870,"min":13192,"units":2,"rev":27739,"rating":5,"reviews":6,"buyout":50,"stock":0,"scheme":"FBO,FBS","created":"2023-08-06","url":"https://www.ozon.ru/product/1121336177","flag":"","img":"ozon-assets/1121336177.jpg","cur":15516,"imgs":9,"mat":"мех скандинавской норки","country":"Россия"},{"sku":"2952922620","cat":"棒球帽","title":"Baseball Cap FREDRIKSON","brand":"FREDRIKSON","seller":"HATS AND CAPS","price":12144,"min":12074,"units":2,"rev":24288,"rating":5,"reviews":2,"buyout":100,"stock":2,"scheme":"FBS","created":"2025-10-10","url":"https://www.ozon.ru/product/2952922620","flag":"Лидер по продажам","img":"ozon-assets/2952922620.jpg","cur":12734,"imgs":6,"mat":"100% мех","country":"Россия"},{"sku":"1767483502","cat":"棒球帽","title":"Baseball Cap STETSON","brand":"STETSON","seller":"HATS AND CAPS","price":11033,"min":10678,"units":2,"rev":22065,"rating":5,"reviews":2,"buyout":100,"stock":6,"scheme":"FBS","created":"2024-11-25","url":"https://www.ozon.ru/product/1767483502","flag":"Топ-50% по продажам","img":"ozon-assets/1767483502.jpg","cur":10471,"imgs":8,"mat":"75% шерсть, 20% полиамид, 5% кашемир / Подклад: 100% хлопок","country":"Китай"},{"sku":"1767483679","cat":"棒球帽","title":"Baseball Cap STETSON","brand":"STETSON","seller":"HATS AND CAPS","price":11033,"min":10678,"units":2,"rev":22065,"rating":5,"reviews":0,"buyout":100,"stock":1,"scheme":"FBS","created":"2024-11-25","url":"https://www.ozon.ru/product/1767483679","flag":"Топ-50% по продажам","img":"ozon-assets/1767483679.jpg","cur":10471,"imgs":8,"mat":"75% шерсть, 20% полиамид, 5% кашемир / Подклад: 100% хлопок","country":"Китай"},{"sku":"6550095152","cat":"棒球帽","title":"Baseball Cap Paul Smith","brand":"Paul Smith","seller":"AboutYou","price":16558,"min":16558,"units":1,"rev":16558,"rating":0,"reviews":0,"buyout":100,"stock":0,"scheme":"FBS","created":"2026-12-02","url":"https://www.ozon.ru/product/6550095152","flag":"","img":"ozon-assets/6550095152.jpg","cur":16529,"imgs":4,"mat":"Состав материала указан на бирке.","country":"Китай"},{"sku":"3172652525","cat":"棒球帽","title":"Baseball Cap STETSON","brand":"STETSON","seller":"HATS AND CAPS","price":15370,"min":15370,"units":1,"rev":15370,"rating":5,"reviews":4,"buyout":100,"stock":0,"scheme":"FBS","created":"2025-11-29","url":"https://www.ozon.ru/product/3172652525","flag":"","img":"ozon-assets/3172652525.jpg","cur":14669,"imgs":7,"mat":"100% натуральная кожа / подклад: 100% хлопок","country":"Китай"},{"sku":"2952922572","cat":"棒球帽","title":"Baseball Cap FREDRIKSON","brand":"FREDRIKSON","seller":"HATS AND CAPS","price":12074,"min":12074,"units":1,"rev":12074,"rating":5,"reviews":3,"buyout":100,"stock":5,"scheme":"FBS","created":"2025-10-10","url":"https://www.ozon.ru/product/2952922572","flag":"","img":"ozon-assets/2952922572.jpg","imgs":6,"cur":12734,"mat":"100% мех","country":"Россия"},{"sku":"3308267474","cat":"棒球帽","title":"Baseball Cap Wigens","brand":"Wigens","seller":"HATS AND CAPS","price":11035,"min":11035,"units":1,"rev":11035,"rating":5,"reviews":0,"buyout":100,"stock":1,"scheme":"FBS","created":"2025-12-30","url":"https://www.ozon.ru/product/3308267474","flag":"","img":"ozon-assets/3308267474.jpg","imgs":8,"cur":11652,"mat":"100% шерсть / подклад: 100% полиэстер","country":"Швеция"},{"sku":"6190101757","cat":"连指手套","title":"Mittens Reusch","brand":"Reusch","seller":"КАНТ","price":13773,"min":13151,"units":2,"rev":27545,"rating":0,"reviews":0,"buyout":100,"stock":7,"scheme":"FBO,FBS","created":"2026-10-30","url":"https://www.ozon.ru/product/6190101757","flag":"Топ-50% по продажам","img":"ozon-assets/6190101757.jpg","cur":14429,"imgs":7,"mat":"80% Козья кожа, 15% Полиэстер, 5% Натуральный пух","country":"Вьетнам"},{"sku":"6183384184","cat":"连指手套","title":"Mittens Reusch","brand":"Reusch","seller":"КАНТ","price":12878,"min":12358,"units":2,"rev":25755,"rating":5,"reviews":0,"buyout":100,"stock":2,"scheme":"FBO,FBS","created":"2026-10-29","url":"https://www.ozon.ru/product/6183384184","flag":"Топ-50% по продажам","img":"ozon-assets/6183384184.jpg","cur":13521,"imgs":10,"mat":"50% полиэстер, 45% козья кожа, 5% натуральный пух","country":"Вьетнам"},{"sku":"1256550349","cat":"连指手套","title":"Mittens Reusch","brand":"Reusch","seller":"КАНТ","price":12680,"min":12306,"units":2,"rev":25359,"rating":5,"reviews":4,"buyout":100,"stock":1,"scheme":"FBS","created":"2023-10-23","url":"https://www.ozon.ru/product/1256550349","flag":"Топ-50% по продажам","img":"ozon-assets/1256550349.jpg","cur":13521,"imgs":9,"mat":"50% полиэстер, 45% козья кожа, 5% натуральный пух","country":"Вьетнам"},{"sku":"5968377031","cat":"连指手套","title":"Mittens King Hunter","brand":"King Hunter","seller":"Территория Севера","price":11040,"min":10600,"units":2,"rev":22080,"rating":0,"reviews":0,"buyout":100,"stock":9,"scheme":"FBO,FBS","created":"2026-10-07","url":"https://www.ozon.ru/product/5968377031","flag":"Топ-50% по продажам","img":"ozon-assets/5968377031.jpg","cur":10959,"imgs":6,"mat":"Полиэстер — 100%","country":"Китай"},{"sku":"2000884662","cat":"连指手套","title":"Mittens ОБОГРЕЮ","brand":"ОБОГРЕЮ","seller":"ОБОГРЕЮ.","price":10870,"min":10485,"units":2,"rev":21741,"rating":5,"reviews":30,"buyout":50,"stock":5,"scheme":"FBS","created":"2025-04-05","url":"https://www.ozon.ru/product/2000884662","flag":"Топ-50% по продажам","img":"ozon-assets/2000884662.jpg","cur":10595,"imgs":9,"mat":"натуральная норка","country":"Россия"},{"sku":"6167107692","cat":"连指手套","title":"Mittens Roeckl","brand":"Roeckl","seller":"VurtUP","price":13862,"min":13862,"units":1,"rev":13862,"rating":0,"reviews":0,"buyout":100,"stock":0,"scheme":"FBS","created":"2026-10-28","url":"https://www.ozon.ru/product/6167107692","flag":"","img":"ozon-assets/6167107692.jpg","imgs":4,"cur":13845,"mat":"Состав материала указан на бирке.","country":"Не указана"},{"sku":"1256421423","cat":"连指手套","title":"Mittens Reusch","brand":"Reusch","seller":"КАНТ","price":13434,"min":13434,"units":1,"rev":13434,"rating":5,"reviews":2,"buyout":100,"stock":50,"scheme":"FBS","created":"2023-10-23","url":"https://www.ozon.ru/product/1256421423","flag":"","img":"ozon-assets/1256421423.jpg","imgs":10,"cur":13612,"mat":"50% полиэстер, 45% козья кожа, 5% натуральный пух","country":"Вьетнам"},{"sku":"1256421436","cat":"连指手套","title":"Mittens Reusch","brand":"Reusch","seller":"КАНТ","price":13403,"min":13403,"units":1,"rev":13403,"rating":5,"reviews":4,"buyout":100,"stock":44,"scheme":"FBS","created":"2023-10-23","url":"https://www.ozon.ru/product/1256421436","flag":"","img":"ozon-assets/1256421436.jpg","imgs":10,"cur":13612,"mat":"50% полиэстер, 45% козья кожа, 5% натуральный пух","country":"Вьетнам"},{"sku":"766355741","cat":"遮阳帽","title":"Panama Hat STETSON","brand":"STETSON","seller":"HATS AND CAPS","price":16565,"min":16565,"units":1,"rev":16565,"rating":0,"reviews":0,"buyout":0,"stock":0,"scheme":"FBS","created":"2022-10-28","url":"https://www.ozon.ru/product/766355741","flag":"","img":"ozon-assets/766355741.jpg","cur":16787,"imgs":6,"mat":"75% шерсть альпака, 25% шерсть","country":"Германия"},{"sku":"714629660","cat":"遮阳帽","title":"Panama Hat STETSON","brand":"STETSON","seller":"HATS AND CAPS","price":13345,"min":13345,"units":1,"rev":13345,"rating":0,"reviews":0,"buyout":100,"stock":1,"scheme":"FBS","created":"2022-09-15","url":"https://www.ozon.ru/product/714629660","flag":"Лидер по продажам","img":"ozon-assets/714629660.jpg","cur":13498,"imgs":6,"mat":"75% шерсть, 20% полиамид, 5% кашемир","country":"Китай"},{"sku":"5828146267","cat":"遮阳帽","title":"Panama Hat Karl Lagerfeld","brand":"Karl Lagerfeld","seller":"BeautyWelt","price":11665,"min":11665,"units":1,"rev":11665,"rating":0,"reviews":0,"buyout":0,"stock":0,"scheme":"FBS","created":"2026-09-18","url":"https://www.ozon.ru/product/5828146267","flag":"Лидер по продажам","img":"ozon-assets/5828146267.jpg","cur":12793,"imgs":7,"mat":"Состав материала указан на бирке.","country":"Китай"},{"sku":"2497048684","cat":"遮阳帽","title":"Panama Hat STETSON","brand":"STETSON","seller":"HATS AND CAPS","price":11223,"min":11223,"units":1,"rev":11223,"rating":0,"reviews":0,"buyout":100,"stock":2,"scheme":"FBS","created":"2025-07-18","url":"https://www.ozon.ru/product/2497048684","flag":"","img":"ozon-assets/2497048684.jpg","cur":11267,"imgs":7,"mat":"53% хлопок, 47% полиэстер / подклад: 100% хлопок","country":"Болгария"},{"sku":"1547812719","cat":"无指手套","title":"New Year Decoration","brand":"без бренда","seller":"Кружевная мастерская «Августа»","price":11866,"min":11866,"units":1,"rev":11866,"rating":5,"reviews":2,"buyout":100,"stock":0,"scheme":"FBS","created":"2024-04-16","url":"https://www.ozon.ru/product/1547812719","flag":"","img":"ozon-assets/1547812719.jpg","cur":21089,"imgs":8,"mat":"","country":""},{"sku":"4275162748","cat":"发箍","title":"Headband","brand":"без бренда","seller":"Зимушка","price":12676,"min":12676,"units":1,"rev":12676,"rating":5,"reviews":0,"buyout":100,"stock":1,"scheme":"FBS","created":"2026-05-12","url":"https://www.ozon.ru/product/4275162748","flag":"Лидер по продажам","img":"ozon-assets/4275162748.jpg","cur":13429,"imgs":2,"mat":"мех норки","country":"Россия"},{"sku":"6345369684","cat":"暖手包","title":"Hand Muff Лики Меха ЛМ","brand":"Лики Меха ЛМ","seller":"Лики Меха","price":11900,"min":11900,"units":1,"rev":11900,"rating":0,"reviews":0,"buyout":100,"stock":2,"scheme":"FBO,FBS","created":"2026-11-13","url":"https://www.ozon.ru/product/6345369684","flag":"Лидер по продажам","img":"ozon-assets/6345369684.jpg","cur":11289,"imgs":3,"mat":"","country":""}],"bands":["10.7–12k","12–14k","14–16k","16–20k","20k+"]};
+</script>
+<script>
+/* ---------- 主题 ---------- */
+(function(){
+  var root=document.documentElement, btn=document.getElementById('themeBtn'), txt=document.getElementById('themeTxt');
+  var saved=null; try{saved=localStorage.getItem('ozon-theme');}catch(e){}
+  if(saved==='dark'){root.setAttribute('data-theme','dark');txt.textContent='浅色';}
+  btn.addEventListener('click',function(){
+    var dark=root.getAttribute('data-theme')==='dark';
+    root.setAttribute('data-theme',dark?'light':'dark');
+    txt.textContent=dark?'深色':'浅色';
+    try{localStorage.setItem('ozon-theme',dark?'light':'dark');}catch(e){}
+  });
+})();
+
+/* ---------- 进度 ---------- */
+(function(){
+  var bar=document.getElementById('prog');
+  function upd(){
+    var h=document.documentElement, max=h.scrollHeight-h.clientHeight;
+    bar.style.transform='scaleX('+(max>0?Math.min(1,Math.max(0,h.scrollTop/max)):0)+')';
+  }
+  document.addEventListener('scroll',upd,{passive:true});
+  window.addEventListener('resize',upd); upd();
+})();
+
+/* ---------- 工具 ---------- */
+var fmt=function(n){ return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,' '); };
+var esc=function(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); };
+var COLOR={head:'var(--head)',hand:'var(--hand)',neck:'var(--neck)',formal:'var(--formal)'};
+
+/* ---------- KPI 数字 ---------- */
+(function(){
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var els=[].slice.call(document.querySelectorAll('[data-count]'));
+  function run(el){
+    var target=parseFloat(el.getAttribute('data-count'));
+    var dec=el.getAttribute('data-dec')?parseInt(el.getAttribute('data-dec'),10):0;
+    var suffix=el.querySelector('i')?el.querySelector('i').outerHTML:'';
+    if(reduce){el.innerHTML=target.toFixed(dec)+suffix;return;}
+    var t0=performance.now(), dur=1100;
+    (function tick(now){
+      var p=Math.min(1,(now-t0)/dur);
+      var v=target*(1-Math.pow(1-p,3));
+      el.innerHTML=(dec? v.toFixed(dec): (v>=10000? fmt(v): v.toFixed(0)))+suffix;
+      if(p<1) requestAnimationFrame(tick);
+    })(t0);
+  }
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(en){ if(en.isIntersecting){run(en.target);io.unobserve(en.target);} });
+  },{threshold:.5});
+  els.forEach(function(e){io.observe(e);});
+})();
+
+/* ---------- 揭示 ---------- */
+(function(){
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(en){ if(en.isIntersecting) en.target.classList.add('in'); });
+  },{threshold:.15});
+  var rvs=[].slice.call(document.querySelectorAll('.rv'));
+  rvs.forEach(function(e){io.observe(e);});
+  setTimeout(function(){rvs.forEach(function(e){e.classList.add('in');});},900);
+})();
+
+/* ---------- 品类分组卡 ---------- */
+(function(){
+  var host=document.getElementById('groups');
+  DATA.groups.forEach(function(g){
+    var card=document.createElement('div');
+    card.className='gcard'; card.style.setProperty('--c',COLOR[g.key]);
+    card.innerHTML=
+      '<span class="gcard__bar"></span>'+
+      '<div class="gcard__t"><i></i><span>'+g.label+'</span></div>'+
+      '<b class="gcard__v">'+(g.share*100<0.05?'&lt;0.1':(g.share*100).toFixed(1))+'%</b>'+
+      '<span class="gcard__u">成交额占比 · '+g.cats+' 个类目</span>'+
+      '<div class="gcard__m"><span>'+g.n+' SKU</span><span>中位 '+fmt(g.med)+' ₽</span></div>'+
+      '<span class="gcard__fill" style="width:'+Math.max(4,g.share*100)+'%"></span>';
+    card.addEventListener('click',function(){
+      var first=DATA.cats.filter(function(c){return c.group===g.key;})[0];
+      if(first){ setCat(first.cat); document.getElementById('gallery').scrollIntoView({behavior:'smooth'}); }
+    });
+    host.appendChild(card);
+  });
+})();
+
+/* ---------- 品类横条 ---------- */
+(function(){
+  var host=document.getElementById('catRows');
+  DATA.cats.forEach(function(c){
+    var row=document.createElement('div');
+    row.className='crow'; row.style.setProperty('--c',COLOR[c.group]);
+    row.innerHTML=
+      '<span class="crow__n"><i></i><span>'+c.cat+'</span></span>'+
+      '<span class="crow__bar"><em style="width:'+Math.max(2,c.share*100)+'%"></em></span>'+
+      '<span class="crow__v">'+(c.share*100).toFixed(1)+'%</span>'+
+      '<span class="crow__v">'+c.n+'</span>'+
+      '<span class="crow__v">'+fmt(c.med)+'</span>'+
+      '<span class="crow__v">'+fmt(c.rev)+'</span>'+
+      '<span class="crow__v">'+c.brands+'</span>';
+    row.addEventListener('click',function(){
+      setCat(c.cat);
+      document.getElementById('gallery').scrollIntoView({behavior:'smooth'});
+    });
+    host.appendChild(row);
+  });
+})();
+
+/* ---------- 价格带 ---------- */
+(function(){
+  var STEP=[.12,.30,.48,.68,.88];
+  var legend=document.getElementById('legend');
+  DATA.bands.forEach(function(b,i){
+    var s=document.createElement('span');
+    s.innerHTML='<i style="background:var(--accent);opacity:'+STEP[i]+'"></i>'+b;
+    legend.appendChild(s);
+  });
+  var mode='n';
+  function render(){
+    var host=document.getElementById('bandRows');
+    host.innerHTML=DATA.cats.map(function(c){
+      var total= mode==='n'? c.n : c.rev;
+      var segs=c.bands.map(function(b,i){
+        var v= mode==='n'? b.n : b.rev;
+        var pct= total>0? (v/total*100):0;
+        return '<span class="brow__seg" style="width:'+pct+'%;background:var(--accent);opacity:'+STEP[i]+'" title="'+DATA.bands[i]+'：'+b.n+' SKU / '+fmt(b.rev)+' ₽"></span>';
+      }).join('');
+      var label= mode==='n'? c.n+' SKU' : fmt(c.rev)+' ₽';
+      return '<div class="brow"><span class="brow__n"><span>'+c.cat+'</span></span>'+
+        '<span class="brow__bar">'+segs+'</span>'+
+        '<span class="brow__v">'+label+'</span></div>';
+    }).join('');
+  }
+  var seg=document.getElementById('bandSeg');
+  var thumb=seg.querySelector('.seg__thumb');
+  var btns=[].slice.call(seg.querySelectorAll('.seg__b'));
+  function move(i){
+    var b=btns[i]; thumb.style.width=b.offsetWidth+'px';
+    thumb.style.transform='translateX('+(b.offsetLeft-3)+'px)';
+    btns.forEach(function(x,j){x.classList.toggle('on',j===i);});
+  }
+  btns.forEach(function(b,i){
+    b.addEventListener('click',function(){ mode=b.getAttribute('data-mode'); move(i); render(); });
+  });
+  render();
+  requestAnimationFrame(function(){move(0);});
+  window.addEventListener('resize',function(){
+    move(btns.findIndex(function(b){return b.classList.contains('on');}));
+  });
+})();
+
+/* ---------- 图库 ---------- */
+var state={cat:'all',q:'',sort:'rev',band:'all'};
+var CATCOLOR={};
+DATA.cats.forEach(function(c){CATCOLOR[c.cat]=COLOR[c.group];});
+
+function inBand(p,band){
+  if(band==='all') return true;
+  if(band==='b1') return p<12000;
+  if(band==='b2') return p>=12000&&p<14000;
+  if(band==='b3') return p>=14000&&p<16000;
+  return p>=16000;
+}
+
+function renderGrid(){
+  var list=DATA.products.filter(function(p){
+    if(state.cat!=='all'&&p.cat!==state.cat) return false;
+    if(!inBand(p.price,state.band)) return false;
+    if(state.q){
+      var s=state.q.toLowerCase();
+      if((p.title+' '+p.brand+' '+p.seller+' '+p.cat).toLowerCase().indexOf(s)<0) return false;
+    }
+    return true;
+  });
+  var s=state.sort;
+  list.sort(function(a,b){
+    if(s==='price') return a.price-b.price;
+    if(s==='priceDesc') return b.price-a.price;
+    if(s==='units') return b.units-a.units;
+    if(s==='rating') return b.rating-a.rating;
+    return b.rev-a.rev;
+  });
+  var grid=document.getElementById('grid');
+  grid.innerHTML=list.map(function(p){
+    var flag = (p.flag.indexOf('Лидер')>=0) ? '<span class="pcard__flag"><i></i><span>热销</span></span>' :
+               (p.flag.indexOf('Новинка')>=0) ? '<span class="pcard__flag"><i></i><span>新品</span></span>' : '';
+    var diff = (p.cur && p.price && Math.abs(p.cur-p.price)/p.price<=0.30 && Math.abs(p.cur-p.price)/p.price>0.03)
+      ? '<span class="pcard__old">现价 '+fmt(p.cur)+' ₽</span>' : '';
+    return '<a class="pcard" href="'+p.url+'" target="_blank" rel="noopener" data-spot style="--c:'+(CATCOLOR[p.cat]||'var(--accent)')+'">'+
+      '<div class="pcard__glow"></div>'+
+      '<div class="pcard__img">'+flag+
+        '<img src="'+p.img+'" alt="'+esc(p.title)+'" decoding="async" width="760" height="760">'+
+      '</div>'+
+      '<div class="pcard__body">'+
+        '<span class="pcard__cat"><i></i><span>'+p.cat+'</span></span>'+
+        '<span class="pcard__t">'+esc(p.title)+'</span>'+
+        '<span class="pcard__b">'+esc(p.brand)+'</span>'+
+        '<span class="pcard__p"><b>'+fmt(p.price)+'</b><i>₽ · 7天均价</i></span>'+
+        diff+
+        '<span class="pcard__m"><span>'+p.units+' 件</span><span>★ '+p.rating.toFixed(1)+'</span><span>'+p.reviews+' 评</span></span>'+
+      '</div></a>';
+  }).join('');
+  document.getElementById('count').textContent='当前 '+list.length+' 款 / 共 '+DATA.products.length+' 款有主图';
+}
+
+function setCat(cat){
+  state.cat=cat;
+  var chips=document.getElementById('chips');
+  [].slice.call(chips.children).forEach(function(ch){
+    ch.classList.toggle('on', ch.getAttribute('data-cat')===cat);
+  });
+  renderGrid();
+}
+
+(function(){
+  var chips=document.getElementById('chips');
+  var counts={};
+  DATA.products.forEach(function(p){counts[p.cat]=(counts[p.cat]||0)+1;});
+  var all=document.createElement('button');
+  all.className='chip on'; all.type='button'; all.setAttribute('data-cat','all');
+  all.innerHTML='<span>全部</span><b>'+DATA.products.length+'</b>';
+  all.addEventListener('click',function(){setCat('all');});
+  chips.appendChild(all);
+  Object.keys(counts).forEach(function(c){
+    var b=document.createElement('button');
+    b.className='chip'; b.type='button'; b.setAttribute('data-cat',c);
+    b.innerHTML='<span>'+c+'</span><b>'+counts[c]+'</b>';
+    b.addEventListener('click',function(){setCat(c);});
+    chips.appendChild(b);
+  });
+
+  document.getElementById('q').addEventListener('input',function(e){
+    state.q=e.target.value.trim(); renderGrid();
+  });
+  document.getElementById('sort').addEventListener('change',function(e){
+    state.sort=e.target.value; renderGrid();
+  });
+  document.getElementById('bandSel').addEventListener('change',function(e){
+    state.band=e.target.value; renderGrid();
+  });
+
+  renderGrid();
+})();
+
+/* ---------- 卡片聚光 ---------- */
+document.getElementById('grid').addEventListener('pointermove',function(e){
+  var card=e.target.closest('[data-spot]'); if(!card) return;
+  var r=card.getBoundingClientRect();
+  card.style.setProperty('--mx',(e.clientX-r.left)+'px');
+  card.style.setProperty('--my',(e.clientY-r.top)+'px');
+});
+
+/* ---------- 手风琴 ---------- */
+(function(){
+  var acc=document.getElementById('acc');
+  [].slice.call(acc.querySelectorAll('.acc__btn')).forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var item=btn.closest('.acc__item');
+      var open=item.classList.contains('on');
+      [].slice.call(acc.querySelectorAll('.acc__item')).forEach(function(i){
+        i.classList.remove('on'); i.querySelector('.acc__btn').setAttribute('aria-expanded','false');
+      });
+      if(!open){item.classList.add('on');btn.setAttribute('aria-expanded','true');}
+    });
+  });
+})();
+</script>
+</body>
+</html>

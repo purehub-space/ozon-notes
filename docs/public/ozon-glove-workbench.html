@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ozon 手套 · 选品与 AI 协作台</title>
+<style>
+:root{
+  --bg:#f5f7fa; --panel:#fff; --panel2:#f9fafb;
+  --ink:#131c26; --ink2:#40505f; --mut:#76869a; --faint:#9aa7b6;
+  --line:#e4e9f0; --line2:#eff3f8;
+  --accent:#0a66d3; --accent2:#eaf2fe; --accent3:#084f9e;
+  --watch:#9a6200; --watchbg:#fdf3e2;
+  --draft:#0a66d3; --draftbg:#eaf2fe;
+  --done:#0f7a55; --donebg:#e6f6ef;
+  --drop:#6b7a8c; --dropbg:#f0f3f7;
+  --shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px -16px rgba(16,24,40,.18);
+  --r:10px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:13px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg)}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+button{font:inherit;color:inherit;cursor:pointer}
+h1,h2,h3,p{margin:0}
+::selection{background:var(--accent);color:#fff}
+
+/* ---------- 头部 ---------- */
+.hdr{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.94);backdrop-filter:saturate(160%) blur(12px);border-bottom:1px solid var(--line)}
+.hdr__row{display:flex;align-items:center;gap:14px;padding:9px 18px;flex-wrap:wrap}
+.hdr__row--tabs{padding:0 18px;border-top:1px solid var(--line2)}
+.hdr__title h1{font-size:15px;font-weight:650;letter-spacing:-.2px;display:inline}
+.hdr__title .meta{display:block;font-size:11px;color:var(--mut);margin-top:2px}
+#q{width:230px;padding:7px 11px;border:1px solid var(--line);border-radius:8px;font-size:12.5px;outline:none;background:var(--panel2);transition:.15s}
+#q:focus{border-color:var(--accent);background:#fff;box-shadow:0 0 0 3px rgba(10,102,211,.1)}
+.kpis{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.kpi{background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:3px 9px;font-size:11.5px;color:var(--ink2);white-space:nowrap}
+.kpi b{color:var(--ink);font-size:12.5px}
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{border:0;background:none;padding:10px 13px;font-size:12.5px;color:var(--mut);border-bottom:2px solid transparent;white-space:nowrap;font-weight:500}
+.tabs button:hover{color:var(--ink2)}
+.tabs button.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+.hdr__right{display:flex;align-items:center;gap:10px;margin-left:auto;padding:8px 0}
+.progress{width:86px;height:6px;border-radius:6px;background:var(--line);overflow:hidden;flex:none}
+.progress i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+#progTxt{font-size:11px;color:var(--mut);white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:30px;padding:0 11px;border:1px solid var(--line);background:var(--panel);border-radius:7px;font-size:12px;color:var(--ink2);white-space:nowrap;transition:.15s}
+.btn:hover{background:var(--panel2);border-color:#cfd8e3}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.pri:hover{background:var(--accent3);border-color:var(--accent3)}
+.btn.sm{height:26px;padding:0 8px;font-size:11.5px}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:var(--panel2)}
+.btn.danger{color:#b42318}
+#filterBtn{display:none}
+
+/* ---------- 主体布局 ---------- */
+main{display:flex;align-items:flex-start}
+aside{width:258px;flex:0 0 258px;position:sticky;top:96px;max-height:calc(100vh - 96px);overflow:auto;padding:14px 12px 80px;background:var(--panel);border-right:1px solid var(--line)}
+#view{flex:1;min-width:0;padding:16px 18px 100px}
+
+/* ---------- 筛选侧栏 ---------- */
+.fgroup{margin-bottom:16px}
+.fgroup__h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:7px}
+.fgroup__h b{font-size:10.5px;font-weight:700;letter-spacing:.7px;color:var(--faint);text-transform:uppercase}
+.fgroup__h button{border:0;background:none;color:var(--accent);font-size:11px;padding:0}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:20px;padding:3px 9px;font-size:11.5px;color:var(--ink2);white-space:nowrap;transition:.12s}
+.chip:hover{border-color:#c9d4e2}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.chip .n{opacity:.62;font-size:10.5px;margin-left:3px}
+.field{width:100%;padding:6px 9px;border:1px solid var(--line);border-radius:7px;font-size:12px;outline:none;background:var(--panel);transition:.15s}
+.field:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(10,102,211,.09)}
+.row2{display:flex;gap:6px}
+select.field{cursor:pointer}
+.brandbox{max-height:230px;overflow:auto;border:1px solid var(--line2);border-radius:8px;padding:2px}
+.brandrow{display:flex;align-items:center;gap:7px;padding:4px 7px;border-radius:6px;font-size:12px;cursor:pointer}
+.brandrow:hover{background:var(--panel2)}
+.brandrow.on{background:var(--accent2)}
+.brandrow input{margin:0;accent-color:var(--accent)}
+.brandrow .bn{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brandrow .bc{color:var(--faint);font-size:10.5px;font-variant-numeric:tabular-nums}
+.note{font-size:11px;color:var(--mut);line-height:1.5;background:var(--panel2);border-radius:8px;padding:9px 10px;border:1px solid var(--line2)}
+
+/* ---------- 通用卡片 / 表格 ---------- */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.panel__h{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line2);flex-wrap:wrap}
+.panel__h h2{font-size:13px;font-weight:650;letter-spacing:-.1px}
+.panel__h p{font-size:11.5px;color:var(--mut)}
+.panel__b{padding:14px}
+.hint{font-size:11.5px;color:var(--mut);margin-bottom:12px}
+.empty{padding:70px 20px;text-align:center;color:var(--mut);font-size:13px}
+.tw{overflow:auto;border-radius:var(--r)}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:12px}
+th{position:sticky;top:0;background:#f4f7fb;text-align:left;padding:8px 9px;font-weight:600;color:var(--ink2);font-size:11px;border-bottom:1px solid var(--line);white-space:nowrap;z-index:2}
+td{padding:7px 9px;border-bottom:1px solid var(--line2);vertical-align:middle}
+tr:hover td{background:#fafcff}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:var(--ink2)}
+.pimg{width:42px;height:52px;object-fit:cover;border-radius:5px;background:#eef2f7;display:block}
+.pname{max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gray{color:var(--faint)}
+.tag{display:inline-block;font-size:10.5px;background:#f1f4f9;color:var(--ink2);border-radius:4px;padding:1px 5px;white-space:nowrap}
+.tag.blue{background:var(--accent2);color:var(--accent3)}
+.tag.green{background:var(--donebg);color:var(--done)}
+.tag.amber{background:var(--watchbg);color:var(--watch)}
+
+/* 状态 */
+.st{display:inline-flex;align-items:center;gap:5px;font-size:11px;border-radius:20px;padding:2px 9px;white-space:nowrap;border:1px solid transparent}
+.st.none{color:var(--faint);background:var(--dropbg)}
+.st.watch{color:var(--watch);background:var(--watchbg)}
+.st.draft{color:var(--draft);background:var(--draftbg)}
+.st.done{color:var(--done);background:var(--donebg)}
+.st.drop{color:var(--drop);background:var(--dropbg)}
+.st i{width:5px;height:5px;border-radius:50%;background:currentColor}
+.stsel{font-size:11px;padding:3px 5px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink2);cursor:pointer;max-width:96px}
+
+/* 机会分 */
+.score{display:inline-flex;align-items:center;gap:6px;cursor:pointer;border:0;background:none;padding:0}
+.score b{font-size:13px;font-variant-numeric:tabular-nums;letter-spacing:-.2px;color:var(--ink)}
+.score .bar{width:34px;height:4px;border-radius:4px;background:var(--line);overflow:hidden}
+.score .bar i{display:block;height:100%;background:linear-gradient(90deg,#7fb3f0,var(--accent));border-radius:4px}
+.score:hover b{color:var(--accent)}
+
+/* ---------- 市场结构 ---------- */
+.kpiCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px}
+.kc{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:13px 14px;box-shadow:var(--shadow)}
+.kc .k{font-size:10.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--faint);font-weight:700}
+.kc .v{font-size:22px;font-weight:680;letter-spacing:-.6px;margin-top:4px;font-variant-numeric:tabular-nums}
+.kc .s{font-size:11px;color:var(--mut);margin-top:2px}
+.bars{display:grid;gap:9px}
+.bar-row{display:grid;grid-template-columns:86px 1fr 108px;gap:10px;align-items:center;font-size:11.5px}
+.bar-track{height:20px;background:var(--panel2);border-radius:5px;overflow:hidden}
+.bar-fill{height:100%;background:linear-gradient(90deg,#cfe3fb,#5b9be5);border-radius:5px;min-width:2px}
+.bar-fill.acc{background:linear-gradient(90deg,#a9c9f2,var(--accent))}
+.bar-val{text-align:right;color:var(--mut);font-size:11px;white-space:nowrap}
+
+/* ---------- 机会卡 ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(228px,1fr));gap:11px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;transition:.15s;box-shadow:var(--shadow)}
+.card:hover{border-color:#bcd2ec;transform:translateY(-1px)}
+.card__img.noimg:after{content:"图片不可用";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;color:#9aa7b6;background:linear-gradient(135deg,#f4f7fb,#e9eef6)}
+.card__img.noimg img{display:none}
+.dlg__img.noimg:after{content:"图片不可用";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;color:#9aa7b6;background:#f4f7fb}
+.card__img{position:relative;background:#eff3f8;aspect-ratio:4/3;overflow:hidden}
+.card__img img{width:100%;height:100%;object-fit:cover;display:block}
+.card__sc{position:absolute;left:7px;top:7px;background:rgba(19,28,38,.88);color:#fff;border-radius:5px;padding:2px 7px;font-size:11px;font-weight:600;backdrop-filter:blur(4px)}
+.card__st{position:absolute;right:7px;top:7px}
+.card__b{padding:9px 10px 10px;display:flex;flex-direction:column;gap:5px;flex:1}
+.card__brand{font-size:10.5px;color:var(--mut);display:flex;justify-content:space-between;gap:6px}
+.card__name{font-size:12px;font-weight:600;line-height:1.35;height:32px;overflow:hidden;letter-spacing:-.1px}
+.card__m{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink2)}
+.card__m b{color:var(--ink);font-variant-numeric:tabular-nums}
+.card__tags{display:flex;gap:4px;flex-wrap:wrap}
+.card__f{display:flex;align-items:center;gap:5px;margin-top:auto;padding-top:5px;border-top:1px solid var(--line2)}
+.card__f .btn{margin-left:auto}
+
+/* ---------- 打版看板 ---------- */
+.boardbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.kcard .stsel{max-width:none;width:100%}
+
+/* ---------- AI 协作 ---------- */
+.ai{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.ai__col{display:grid;gap:14px}
+.warn{font-size:11.5px;line-height:1.6;color:#7a5a00;background:#fff9e8;border:1px solid #f2e2b6;border-radius:8px;padding:10px 12px}
+textarea.field{min-height:120px;resize:vertical;line-height:1.6;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px}
+textarea.field.promptBox{min-height:300px}
+.acts{display:flex;gap:7px;flex-wrap:wrap}
+.step{font-size:11px;color:var(--faint);letter-spacing:.4px;text-transform:uppercase;font-weight:700;margin-bottom:6px}
+.legend{font-size:11.5px;color:var(--mut);line-height:1.7}
+.ledger td .noteText{max-width:240px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink2)}
+.ledger .conf{font-size:10.5px;border-radius:4px;padding:1px 5px}
+.conf.ok{background:var(--donebg);color:var(--done)}
+.conf.no{background:#fdecea;color:#b42318}
+.conf.na{background:var(--dropbg);color:var(--mut)}
+
+/* ---------- 底部选择栏 ---------- */
+#selbar{position:fixed;left:0;right:0;bottom:0;z-index:45;display:none;align-items:center;gap:12px;padding:9px 18px;background:#0f1a26;color:#e8eff7;font-size:12px;box-shadow:0 -2px 14px rgba(0,0,0,.22);flex-wrap:wrap}
+#selbar.on{display:flex}
+#selbar .stat{display:flex;align-items:baseline;gap:5px}
+#selbar .stat b{font-size:14px;color:#fff;font-variant-numeric:tabular-nums}
+#selbar .grow{margin-left:auto;display:flex;gap:7px}
+#selbar .btn{background:#1d2b3a;border-color:#33465b;color:#dbe6f2}
+#selbar .btn:hover{background:#26374a}
+#selbar .btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* ---------- 详情弹窗 ---------- */
+dialog{border:0;padding:0;background:transparent;max-width:none;max-height:none;overflow:visible}
+dialog::backdrop{background:rgba(10,20,30,.45);backdrop-filter:blur(3px)}
+.dlg{width:min(760px,calc(100vw - 36px));max-height:calc(100vh - 60px);overflow:auto;background:var(--panel);border-radius:14px;box-shadow:0 30px 80px -30px rgba(0,0,0,.45);border:1px solid var(--line);animation:pop .25s cubic-bezier(.16,1,.3,1)}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+.dlg__h{position:sticky;top:0;background:var(--panel);padding:14px 18px;border-bottom:1px solid var(--line2);display:flex;align-items:flex-start;gap:12px;z-index:2}
+.dlg__h h3{font-size:14px;font-weight:650;letter-spacing:-.2px}
+.dlg__h .mono{display:block;margin-top:3px}
+.dlg__b{padding:16px 18px 20px}
+.dlg__grid{display:grid;grid-template-columns:190px 1fr;gap:18px}
+.dlg__img img{width:190px;height:232px;object-fit:cover;border-radius:9px;background:#eff3f8;display:block}
+.kv{display:grid;grid-template-columns:86px 1fr;gap:6px 10px;font-size:12px;margin-top:12px}
+.kv .k{color:var(--mut)}
+.breakdown{display:grid;gap:7px;margin-top:10px}
+.bd-row{display:grid;grid-template-columns:82px 1fr 46px;gap:9px;align-items:center;font-size:11.5px;color:var(--ink2)}
+.bd-track{height:7px;background:var(--panel2);border-radius:4px;overflow:hidden}
+.bd-track i{display:block;height:100%;background:var(--accent);opacity:.8}
+.dlg__acts{display:flex;gap:7px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--line2)}
+.dlg textarea{min-height:96px;font-family:inherit;font-size:12.5px;line-height:1.6}
+#dlgClose{margin-left:auto;flex:none}
+
+/* ---------- 响应式 ---------- */
+@media (max-width:1080px){
+  .ai{grid-template-columns:1fr}
+}
+@media (max-width:900px){
+  #filterBtn{display:inline-flex}
+  aside{display:none}
+  body.drawer aside{display:block;position:fixed;left:0;top:0;bottom:0;width:280px;max-height:none;z-index:60;box-shadow:0 0 40px rgba(0,0,0,.2);padding-top:60px}
+  #q{width:100%;order:3}
+  .hdr__right{margin-left:0}
+  .hdr__kpis{width:100%;margin-left:0}
+  #view{padding:12px}
+  .dlg__grid{grid-template-columns:1fr}
+  .dlg__img img{width:100%;max-height:220px;object-fit:contain}
+}
+@media (max-width:560px){
+  .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .card__name{height:auto}
+  .tabs button{padding:9px 10px}
+  #selbar{gap:8px;padding:8px 12px}
+  #selbar .grow{margin-left:0;width:100%}
+}
+@media print{
+  .hdr,aside,#selbar,.noPrint{display:none!important}
+  body{background:#fff}
+  #view{padding:0}
+  .card{break-inside:avoid;box-shadow:none}
+}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="hdr__row">
+    <div class="hdr__title">
+      <h1>Ozon 手套 · 选品与 AI 协作台</h1>
+      <span class="meta">469 SKU · 36 品牌 · 采集 2026-12-08 · 口径：what-to-sell data/v3 头部 SKU 并集</span>
+    </div>
+    <input id="q" placeholder="搜：品牌 / 品名 / SKU / 卖家货号 / 卖家（空格分词）">
+    <div class="kpis" id="kpis"></div>
+  </div>
+  <div class="hdr__row hdr__row--tabs">
+    <nav class="tabs" id="tabs">
+      <button data-view="market" class="on">市场结构</button>
+      <button data-view="opp">机会清单</button>
+      <button data-view="sku">全量明细</button>
+      <button data-view="board">打版看板</button>
+      <button data-view="ai">AI 协作</button>
+    </nav>
+    <div class="hdr__right">
+      <span class="progress"><i id="progBar"></i></span>
+      <span id="progTxt">已评估 0 / 469</span>
+      <button class="btn sm ghost" id="filterBtn" type="button">筛选</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <aside id="side"></aside>
+  <section id="view"></section>
+</main>
+
+<div id="selbar">
+  <span class="stat">观察 <b id="nWatch">0</b></span>
+  <span class="stat">待打版 <b id="nDraft">0</b></span>
+  <span class="stat">已打版 <b id="nDone">0</b></span>
+  <span class="stat">放弃 <b id="nDrop">0</b></span>
+  <div class="grow">
+    <button class="btn" type="button" onclick="goBoard('draft')">看打版清单</button>
+    <button class="btn" type="button" onclick="openAI()">交给 AI 复核</button>
+    <button class="btn" type="button" onclick="exportLedger()">导出决策台账</button>
+    <button class="btn danger" type="button" onclick="clearAll()">清空状态</button>
+  </div>
+</div>
+
+<dialog id="dlg" aria-label="SKU 详情">
+  <div class="dlg">
+    <div class="dlg__h">
+      <div>
+        <h3 id="dTitle">—</h3>
+        <span class="mono" id="dSub">—</span>
+      </div>
+      <button class="btn sm" id="dlgClose" type="button">关闭</button>
+    </div>
+    <div class="dlg__b" id="dBody"></div>
+  </div>
+</dialog>
+
+<script>
+const D=[["6024531660","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-b/20700392267.jpg","6024531660",442,8538512,19292,4.8,3833,"ZIMMA","FBO","Перчатки мужские спортивные зимние",0.98,311911,"","0","816962"],["6230224661","Gloves Acsori","Acsori","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-t/21182328785.jpg","6230224661",548,3027303,5520,4.9,521,"Acsori","FBO,FBS","911_черные_перчатки_XL",0.93,216332,"","101178866","1551973"],["6014712658","Gloves PineBluff","PineBluff","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-s/21094737616.jpg","6014712658",516,2365132,4583,4.9,576,"PineBluff","FBO","Перчатки пуговицы 8-8,5",0.78,246036,"","101785198","234878"],["3282885515","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-3/6826400787.jpg","3282885515",171,1650216,9595,4.9,3425,"NubiStar","FBO,FBS","A4097-001",1.2,396185,"","0","3731941"],["5921596043","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-2/20109267758.jpg","5921596043",1151,1229812,1068,4.8,255,"ZM SHOP","FBO,FBS","комплект_пер6",0.9,67614,"","0","3540919"],["5921517302","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-h/20240908793.jpg","5921517302",706,1122599,1589,4.7,569,"ZM SHOP","FBO,FBS","пер2",0.82,63277,"","0","3540919"],["2938413447","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-w/8303305280.jpg","2938413447",233,849054,3629,4.9,1603,"HILE","FBO","Gang_cam_ung_den_lon",0.83,62536,"","0","3447042"],["5921543461","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-y/20109958486.jpg","5921543461",649,744656,1146,4.9,367,"ZM SHOP","FBO,FBS","пер3",1.07,45823,"","0","3540919"],["1691909234","Gloves Улов","Улов","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-1/21085579081.jpg","1691909234",568,712376,1252,4.8,5665,"Улов","FBO","0920",2.98,60727,"","87210222","1848331"],["5780102622","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-0/21788453088.jpg","5780102622",238,669222,2802,4.8,1664,"jingyida001","FBS","ZJD-01-k70m",2.51,111800,"","0","3239326"],["1511280515","Gloves Улов","Улов","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-r/21082700295.jpg","1511280515",522,644314,1233,4.8,3782,"Улов","FBO","0930",0.94,47679,"","87210222","1848331"],["5921500080","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-i/15463284930.jpg","5921500080",635,631841,994,4.7,334,"ZM SHOP","FBO","пер1",0.45,48671,"","0","3540919"],["3241068392","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-a/20461619890.jpg","3241068392",614,517432,842,4.9,1100,"TOP SELL","FBO,FBS","Перч-флис-M",0.82,12974,"","0","3676866"],["2756374785","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-4/7880531008.jpg","2756374785",594,459777,774,4.9,930,"Glory Wool","FBO","Перчатки шерстяные Белые с узором Снежинка",0.84,26075,"","0","3076320"],["3206698913","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-f/14850013911.jpg","3206698913",328,419034,1274,4.8,707,"Si Yao 01X","FBS","手套-哥伦比亚手套-黑色",1.36,65511,"","0","3390526"],["5780212937","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-q/20914934714.jpg","5780212937",232,385753,1661,4.7,86,"yuechang","FBS","shoutao01-dfps",1.5,35526,"","0","3478504"],["5921553887","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-y/20241039886.jpg","5921553887",644,346169,537,4.9,217,"ZM SHOP","FBO,FBS","пер4",1.32,39108,"","0","3540919"],["5997442831","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-m/20209980910.jpg","5997442831",324,311312,960,5.0,0,"DINGZL01","FBS","ding3193255043",1.2,31972,"","0","3809523"],["5849498664","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-w/15228271472.jpg","5849498664",282,281562,996,4.9,192,"naweihe002","FBS","DZ-sy0920308",2.07,39781,"","0","3388850"],["5849498816","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-x/15228271185.jpg","5849498816",281,276911,984,4.9,157,"naweihe002","FBS","DZ-sy0920311",0.25,40252,"","0","3388850"],["3148405348","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-c/8390935632.jpg","3148405348",128,238400,1856,4.8,262,"Hair Topic","FBS","OZF091602",1.12,43373,"","0","2586916"],["2864274534","Gloves Henu","Henu","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-q/8008037054.jpg","2864274534",268,237365,885,4.9,1937,"RainFlex","FBO","7036_белые_перчатки",1.48,18877,"","87359482","3299149"],["1250518540","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-z/20155779539.jpg","1250518540",526,173127,329,4.9,274,"MRS & MS","FBO","FashionFlisSv-korich",0.59,9914,"","0","619359"],["6055515295","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-a/20392433146.jpg","6055515295",232,170546,732,4.9,149,"Восемь Рук","FBO,FBS","комплттект спайдрики от 5 до 8 лет",0.43,7748,"","0","437364"],["2407810726","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-1/7767588925.jpg","2407810726",179,154516,861,4.8,2809,"Сибирская Перчатка","FBO","WBrB7.5_3",0.84,10336,"","0","1162198"],["1980258917","Gloves Animio","Animio","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-u/14323298430.jpg","1980258917",523,153430,293,4.9,1010,"Animio","FBO","gloves_6_new",0.54,6750,"","101233082","2294645"],["3454897452","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-4/8921535412.jpg","3454897452",244,147080,602,4.4,58,"jinming06","FBS","MRZJ9J86-D/JC256",1.8,52149,"","0","3104282"],["5840470938","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-t/15197400749.jpg","5840470938",292,146785,501,4.7,78,"YuanQP","FBS","CJW0918-3193275537",1.2,20656,"","0","4108915"],["1692023121","Gloves Улов","Улов","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-x/21085609569.jpg","1692023121",560,143035,255,4.8,1638,"Улов","FBO","313",0.5,22368,"","87210222","1848331"],["3023367569","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-p/8218877065.jpg","3023367569",217,142643,655,4.8,713,"I&S Co","FBO","Perjatki_zimnie_black",0.95,6293,"","0","3525478"],["6388933683","Gloves New Toryal","New Toryal","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-t/21446944805.jpg","6388933683",224,140867,628,4.8,61,"Easy_Boots","FBO,FBS","перчатки зимние мужские",0.73,5321,"","101906375","2790211"],["5660001970","Gloves Allogio","Allogio","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-c/14528381160.jpg","5660001970",237,112190,473,4.8,36,"allogio","FBO,FBS","перчатки 012",0.38,4156,"","100450533","579507"],["1250523491","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-k/7154456636.jpg","1250523491",524,108546,207,4.9,266,"MRS & MS","FBO","FashionFlisTemn-grey",0.91,9614,"","0","619359"],["6157392353","Gloves Columbia","Columbia","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-f/20718643839.jpg","6157392353",753,102541,136,4.3,11,"Северный ветер магазин","FBS","columbia-1027-11-черный-L-cp",0.4,12577,"","17400374","2849780"],["2952957332","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-a/8129350522.jpg","2952957332",400,94615,236,4.8,1031,"Все хорошо","FBS","ST-0006",1.98,17484,"","0","2272767"],["3292657524","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-g/8635934680.jpg","3292657524",427,93618,219,4.9,78,"lijunyi(1hao)","FBS","yyx12271011_ob_r0HaQ",1.5,10934,"","0","3754012"],["333221265","Gloves CAMP LIFE","CAMP LIFE","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-i/8686961514.jpg","333221265",3907,85969,22,4.6,66,"И себе и людям","FBO","gloves-3M-batteries",2.52,4163,"","100339737","161226"],["2071053106","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-k/6428630816.jpg","2071053106",322,84533,262,4.3,524,"G7_beautiful","FBS","1968417453-1dg3",1.24,14404,"","0","1592257"],["5540937109","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-o/14933823576.jpg","5540937109",153,82869,539,4.9,115,"Рубанок Rubanok","FBO,FBS","perchatki_черн SM",0.33,9437,"","0","2557733"],["6487391971","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-9/21767895441.jpg","6487391971",204,80650,394,4.8,15,"НОВЫЙ ГОД 2027","FBO,FBS","пер спорт",1.12,17949,"","0","5984216"],["6219731438","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-x/20917801833.jpg","6219731438",404,80177,198,4.9,15,"jumulin","FBS","JAYMER-20261102-001-3",2.16,18100,"","0","5264152"],["1564985472","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-b/7026411395.jpg","1564985472",221,79974,361,4.8,946,"BioHome","FBO","ПерчаткиЖенКороткиеЧер",0.34,5462,"","0","1924596"],["6157392639","Gloves Columbia","Columbia","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-2/20718642818.jpg","6157392639",887,75395,85,4.3,2,"Северный ветер магазин","FBS","columbia-1027-11-зеленый-L-cp",0.4,16207,"","17400374","2849780"],["6352604873","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-7/21335049619.jpg","6352604873",380,73349,193,4.7,24,"Ловись_Рыбка","FBO,FBS","150_перчатки_зимние_клапан_Ловись",2.5,5668,"","0","6160182"],["6072000751","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-v/21732033919.jpg","6072000751",605,70262,116,4.9,20,"ЛайфСтор","FBO,FBS","перчатки для рыбалки",1.74,2670,"","0","3058392"],["5532755215","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-g/14945349940.jpg","5532755215",233,58569,251,4.8,113,"Рубанок Rubanok","FBO","perchatki_roz SM",0.33,4186,"","0","2557733"],["5597431584","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-w/14312346296.jpg","5597431584",443,52348,118,4.6,71,"Ti Shop","FBS","jz-2608254a5k-4462224952",0.7,8236,"","0","5191929"],["1338179925","Gloves Acsori","Acsori","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-u/21931353246.jpg","1338179925",864,51878,60,4.9,144,"Acsori","FBO","269_белые_перчатки_M",2.88,6028,"","101178866","1551973"],["5557502089","Gloves SpaceToBase","SpaceToBase","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-b/14993034563.jpg","5557502089",686,51494,75,4.9,5,"PB Shop","FBO","Перчатки женские кашемир черные - L",0.99,2225,"","102115414","2506563"],["3241100432","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-0/7964823312.jpg","3241100432",235,48557,206,4.9,1230,"TOP SELL","FBO,FBS","Перч-Mincraft-черн-5-7",0.41,2611,"","0","3676866"],["2934139909","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-i/8102140146.jpg","2934139909",160,47005,293,4.6,3610,"happywu","FBS","shoutao0043",2.96,24384,"","0","3445379"],["5530783909","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-m/14945694286.jpg","5530783909",168,44721,266,4.9,73,"Рубанок Rubanok","FBO","perchatki_pers AM",0.33,3849,"","0","2557733"],["5571560736","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-q/20000740598.jpg","5571560736",254,44521,175,4.8,40,"LONGWAY","FBS","SWHTOKHZTEPENG-6-60",1.07,11589,"","0","4593598"],["3528539602","Gloves ORSA","ORSA","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-q/9072590714.jpg","3528539602",1713,41119,24,4.8,6,"lady & gentleman","FBS","505603-185",2.38,1436,"","101234023","1427800"],["5956131496","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-x/20423252121.jpg","5956131496",247,40585,164,5.0,23,"Du Hui","FBS","AENXMSYDDAEYGW",0.96,8268,"","0","5270262"],["5165334432","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-t/12859147001.jpg","5165334432",188,36656,194,4.8,46,"MorozCare","FBS","LSJ-LJL-MZ01-White",0.75,7669,"","0","3453453"],["2952957146","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-x/8129350653.jpg","2952957146",406,33736,83,4.8,247,"Все хорошо","FBS","ST-0001",1.64,9579,"","0","2272767"],["5767245127","Gloves Selona","Selona","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-n/14932856003.jpg","5767245127",603,32599,54,4.9,7,"Selona","FBO,FBS","перчатки шелковые бежевые",0.2,1288,"","100453625","528136"],["6126017460","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-t/20618434253.jpg","6126017460",713,31372,44,4.9,11,"Style Point","FBO,FBS","Перч_флис_черн1_M",0.77,1299,"","0","4161275"],["5785084231","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-s/14998461616.jpg","5785084231",509,31089,61,0.0,0,"yihusu3","FBS","AI-RBH8YDA6PN",1.5,3517,"","0","4316726"],["1656353603","Gloves ST&Pers","ST&Pers","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-h/12887715257.jpg","1656353603",485,29153,60,4.8,85,"ST&pers","FBO","перчатки варежки женские_вязаные серый (50)",0.7,2164,"","100498580","817481"],["5988107269","Gloves LAFOR","LAFOR","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-r/21513607515.jpg","5988107269",1383,29052,21,4.8,0,"LAFOR","FBO,FBS","7670185-Фиолетовый-6",1.13,1267,"","87318068","19086"],["3182677043","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-d/8441129065.jpg","3182677043",585,27541,47,4.8,12,"Jinchen02","FBS","xfp7263_ob_6HvG_",0.87,3260,"","0","2850183"],["1701083058","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-x/6775663173.jpg","1701083058",534,27259,51,4.9,401,"nantongqiaomaicanyinguanliyouxiangongsi","FBO,FBS","1606880380-bs25",1.0,5162,"","0","2036538"],["3025469016","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-h/8221005269.jpg","3025469016",422,26213,62,4.9,233,"мягкий свет","FBS","QL-универсальный-均码-глубокий черный-男款【黑色】",4.18,7723,"","0","2989849"],["3147936754","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-l/8390296281.jpg","3147936754",225,25898,115,4.8,16,"Hair Topic","FBS","ZF091603",1.12,7230,"","0","2586916"],["3148410654","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-q/8390936006.jpg","3148410654",130,25846,198,4.8,32,"Hair Topic","FBS","OZF091605",1.12,10550,"","0","2586916"],["3001590100","Gloves Conseco","Conseco","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-3/8193230823.jpg","3001590100",1033,25843,25,4.7,13,"Naked Body","FBO,FBS","K05-L",0.7,5431,"","100922539","169767"],["6023949597","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-r/21382406271.jpg","6023949597",529,25429,48,4.7,6,"леопард","FBS","ASDAD21313",0.02,2044,"","0","3380689"],["5723684499","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-9/7874174637.jpg","5723684499",261,25367,97,4.9,34,"DaguangTech","FBS","FVFKTMBVZEQNBI",1.2,3327,"","0","5797295"],["6219731722","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-x/20917800753.jpg","6219731722",406,24407,60,4.9,13,"jumulin","FBS","JAYMER-20261102-001-1",2.4,4336,"","0","5264152"],["4862015189","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-0/11899252044.jpg","4862015189",217,20857,96,5.0,25,"BZC Y","FBS","CESHI0626_ob_l_O_9",1.13,5144,"","0","4968451"],["3528539229","Gloves Ritter","Ritter","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-c/9072590736.jpg","3528539229",3319,19919,6,3.0,1,"lady & gentleman","FBS","505604-042",1.35,258,"","139868893","1427800"],["2952957041","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-v/8129350903.jpg","2952957041",390,19903,51,4.8,277,"Все хорошо","FBS","ST-0008",1.88,6775,"","0","2272767"],["6352604585","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-g/21335046892.jpg","6352604585",574,18399,32,4.7,3,"Ловись_Рыбка","FBO,FBS","350_перчатки_тактические_зеленые_Ловись",1.89,2186,"","0","6160182"],["5939515085","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-m/20020603378.jpg","5939515085",347,17364,50,4.5,6,"универмаг ZHao","FBS","mxm-20261002-19620",0.38,984,"","0","3971732"],["2934139757","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-9/8102140137.jpg","2934139757",156,17189,110,4.6,1492,"happywu","FBS","shoutao0042",2.0,5349,"","0","3445379"],["5849499425","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-r/15228271899.jpg","5849499425",281,16341,58,4.9,18,"naweihe002","FBS","DZ-sy0920309",0.25,5208,"","0","3388850"],["3722548283","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-5/15443289149.jpg","3722548283",219,15161,69,4.6,258,"Prism","FBS","3338827081-LkI1QNyaWZ",3.57,5670,"","0","4209516"],["2877252242","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-n/7116500687.jpg","2877252242",202,14544,72,4.9,31,"Laicai универмаг","FBS","p20269181UPIDZULWWDPYRP",1.75,4047,"","0","2781106"],["6157389270","Gloves Columbia","Columbia","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-b/20718649523.jpg","6157389270",767,13820,18,4.3,0,"Северный ветер магазин","FBS","columbia-1027-10,5-песочно-желтый-M-cp",0.4,1651,"","17400374","2849780"],["2749501258","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-w/7874174732.jpg","2749501258",293,13501,46,4.8,133,"Солнечный малыш","FBS","HXST-4-M（5-7岁）-серый-6882灰色",1.2,3110,"","0","3287865"],["2936466648","Gloves POW","POW","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-c/7991469660.jpg","2936466648",1221,13431,11,4.7,3,"Боардсклаб","FBO,FBS","WML-B-S-NA-BKLL",1.2,570,"","100146623","3362882"],["6471424192","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-6/22138962198.jpg","6471424192",514,13369,26,4.9,0,"Keri","FBO,FBS","0081 (8)",1.33,1772,"","0","582620"],["4015975817","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-t/9925856345.jpg","4015975817",124,12738,102,4.4,14,"YANG009","FBS","AIcjy4.20-71",0.36,1980,"","0","4251357"],["6334744475","Gloves SweetNight","SweetNight","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-1/21276631909.jpg","6334744475",464,12535,27,5.0,4,"Sweetnight","FBO,FBS","gloves14",0.07,1246,"","87190863","35601"],["5281955374","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-k/7665689288.jpg","5281955374",213,12407,58,5.0,52,"Joy2","FBS","HLL042-Black*068",2.48,1992,"","0","2985050"],["5501933834","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-y/13986803878.jpg","5501933834",423,12281,29,3.0,0,"DPYshop","FBS","sku-3782-ob-0M-Ou",0.24,1408,"","0","5427658"],["5589333475","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-3/14286688347.jpg","5589333475",632,12018,19,5.0,0,"ShunfaShop","FBS","7291-ob-G7Kad",1.6,687,"","0","5716494"],["5785039417","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-k/14998458440.jpg","5785039417",594,11896,20,0.0,0,"yihusu3","FBS","AI-SXCNIMH340",1.5,1693,"","0","4316726"],["5927972455","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-h/20011088681.jpg","5927972455",128,11673,91,4.8,14,"Галактика Торг","FBS","cpst1",2.0,7076,"","0","4599928"],["5955444737","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-9/20074013253.jpg","5955444737",523,11511,22,4.5,1,"Lincou","FBS","MZ086-универсальный-темно-серый",1.2,2842,"","0","5147479"],["5785085530","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-o/14998469028.jpg","5785085530",592,11263,19,0.0,0,"yihusu3","FBS","AI-TUIPK5MWWW",1.5,2249,"","0","4316726"],["2959359275","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-0/14920858908.jpg","2959359275",266,11212,42,4.7,3651,"xiumao2","FBS","HD-20251012-tyzq",2.68,930,"","0","3470193"],["5441813446","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-b/13781219447.jpg","5441813446",519,10918,21,4.2,19,"NanBeiLvDo","FBS","3011573449-0ric",1.84,3077,"","0","3637794"],["3091003515","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-s/7916754304.jpg","3091003515",251,10828,43,4.8,70,"Joy","FBS","2354074351-0l8f",3.14,1322,"","0","3541990"],["5952600853","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-k/20996831432.jpg","5952600853",480,10578,22,4.8,2,"MJ store","FBS","5631619037-210235",1.2,2203,"","0","5490926"],["5571570754","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-5/20661112121.jpg","5571570754",267,10429,39,4.8,50,"LONGWAY","FBS","NOBTGIYOHLBDYJ-7-60",0.3,2814,"","0","4593598"],["5679066649","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-9/14598644733.jpg","5679066649",677,10158,15,4.9,7,"Style Point","FBO,FBS","Перч_флис_спорт2_L",0.9,553,"","0","4161275"],["5902613345","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-6/7322732430.jpg","5902613345",502,9538,19,0.0,0,"xinshida","FBS","jz-sfz5v9-2112176353",2.33,724,"","0","5882925"],["6211487537","Gloves Vacss gloves","Vacss gloves","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-t/20891668817.jpg","6211487537",365,9125,25,0.0,0,"Кошелёк Удачи","FBS","6046245970-ryzo",1.0,668,"","101245775","3182847"],["3071216162","Gloves SEPAURORA","SEPAURORA","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-k/8055214508.jpg","3071216162",536,9118,17,4.6,14,"laicai","FBO,FBS","2857438274-2ifi",1.2,1503,"","101234655","3375245"],["3487806307","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-n/8992294979.jpg","3487806307",476,9044,19,4.9,14,"мир косметики","FBO,FBS","ПолиэБел-2-L",0.49,328,"","0","46612"],["5868833755","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-c/7191168024.jpg","5868833755",160,8820,55,0.0,0,"TORQUOSON","FBS","TKDD47D66-NEW3/125L9",0.75,1762,"","0","4549439"],["6299190456","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-w/21179200532.jpg","6299190456",175,8431,48,4.8,0,"Dengjia Department Store","FBS","IQQWJGNVBYFLTXG",0.63,2829,"","0","4473458"],["5571726623","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-3/21012690639.jpg","5571726623",322,8376,26,4.8,44,"LONGWAY","FBS","TRKCUPPSCNGWVP-7-60",0.3,4876,"","0","4593598"],["5986729738","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-z/14915061575.jpg","5986729738",188,7928,42,5.0,1,"EINVAR","FBS","HADS3M57-C/FOGZY",0.75,791,"","0","4033172"],["5694383710","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-3/20908053075.jpg","5694383710",135,7201,53,5.0,2,"Snake Year","FBS","4497657128-Q9iFxUYZIR",1.5,1919,"","0","2767961"],["5598009778","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-d/9349820617.jpg","5598009778",477,7162,15,5.0,2,"jielinbaihuo","FBS","qq0825.-2608251607-42469938",0.9,2061,"","0","3252269"],["5763320495","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-7/7128143971.jpg","5763320495",139,7126,51,0.0,0,"TORQUOSON","FBS","TKDD47D66-1/CUCMF",0.9,716,"","0","4549439"],["5752636955","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-l/15234484557.jpg","5752636955",456,6852,15,4.9,1,"genyu6666","FBO,FBS","SFGHD114-khaki",0.84,1416,"","0","3492737"],["2937507454","Gloves Про Перчатки","Про Перчатки","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-t/8032312469.jpg","2937507454",207,6837,33,4.2,101,"One-one","FBS","0_ob_FqxWm",0.72,988,"","100819435","2846959"],["5556483712","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-w/14174142476.jpg","5556483712",599,6597,11,1.0,1,"zaladadashop","FBS","za-20260818-uap-37",2.28,569,"","0","5218780"],["6504010709","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-5/21822141641.jpg","6504010709",338,6422,19,5.0,0,"Star Store","FBS","3403997397OB",0.4,3839,"","0","4109747"],["6179880543","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-q/20791752038.jpg","6179880543",450,6306,14,0.0,0,"WoDeDangDo","FBS","1250517674-yx44",0.59,839,"","0","4304049"],["920072651","Gloves Selona","Selona","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-2/13636264754.jpg","920072651",231,6243,27,4.8,479,"Selona","FBO,FBS","перчатки для официантов белые S",0.05,432,"","100453625","528136"],["6001357944","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-j/14650785451.jpg","6001357944",442,6195,14,0.0,0,"High quality store","FBS","1shuang-heise-ob-dHyGg",0.37,1247,"","0","2500134"],["6352603804","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-7/21335052355.jpg","6352603804",435,6094,14,4.7,2,"Ловись_Рыбка","FBO,FBS","150_перчатки_черные_до30_2_Ловись",0.44,1270,"","0","6160182"],["2694105188","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-6/wc1200/7115476938.jpg","2694105188",617,5559,9,4.7,5,"pandair","FBO,FBS","8-162890_ob_9N2mf",1.2,709,"","0","2660835"],["3075362493","Gloves EVATORIA","EVATORIA","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-l/7185415449.jpg","3075362493",616,5545,9,5.0,6,"HF","FBO,FBS","1718307002-0jm0",0.3,937,"","100215428","3541944"],["5922019189","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-g/20149565704.jpg","5922019189",240,5534,23,5.0,10,"Pan-Sen Trading","FBS","LHNEIZMSDLHUPZ",0.58,1549,"","0","4611166"],["3209278865","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-3/8491372383.jpg","3209278865",275,5512,20,4.8,32,"Солнце-01","FBS","XCRW0461-WE",1.0,1213,"","0","3546440"],["5226841415","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-h/20113561349.jpg","5226841415",404,5262,13,5.0,2,"yataichuanghui","FBO,FBS","KUVGAFSFZHUNIU",0.75,946,"","0","4317884"],["5785059394","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-p/14998460857.jpg","5785059394",581,5231,9,0.0,0,"yihusu3","FBS","AI-K46AECYPXC",1.5,1283,"","0","4316726"],["5501935483","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-q/13986796670.jpg","5501935483",397,5161,13,3.0,0,"DPYshop","FBO,FBS","sku-3511-ob-ppZXK",0.24,914,"","0","5427658"],["6078983364","Gloves SEPAURORA","SEPAURORA","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-n/20363432063.jpg","6078983364",569,5128,9,0.0,0,"NanBeiLvDo","FBS","2857439037-o80l",0.9,390,"","101234655","3637794"],["6405036242","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-3/21498668679.jpg","6405036242",92,5007,54,0.0,0,"Kiy","FBS","jADE-6257995177-G8no",1.94,477,"","0","6226973"],["5956131596","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-j/20479989259.jpg","5956131596",245,4916,20,4.6,11,"LPXGS","FBS","AENXMSYDDAEYGW",0.73,914,"","0","4121068"],["6504010023","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-l/21822144069.jpg","6504010023",350,4903,14,5.0,0,"Star Store","FBS","3403997397OC",0.4,3790,"","0","4109747"],["4500365528","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-i/10942876674.jpg","4500365528",288,4901,17,5.0,6,"AzureVue","FBS","6a1a27402a9442479133",1.5,906,"","0","2375824"],["2877259278","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-5/7116500741.jpg","2877259278",243,4867,20,4.9,8,"Laicai универмаг","FBS","p20269181INQQWDEHOLYPUV",1.58,1072,"","0","2781106"],["5528116665","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-k/12923964812.jpg","5528116665",398,4783,12,5.0,2,"So Cool 886","FBS","2842568298-tijr",0.55,958,"","0","4862356"],["5699898624","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-t/7194219941.jpg","5699898624",139,4744,34,4.8,6,"EINVAR","FBS","MRZJ8F53-2/TRIZ4",0.75,469,"","0","4033172"],["3045921024","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-4/8245298704.jpg","3045921024",579,4636,8,4.5,30,"Lingwei","FBS","1615233178-JPMq",1.8,750,"","0","3272161"],["6389689562","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-s/21449490508.jpg","6389689562",294,4416,15,0.0,0,"ruyiruyi","FBS","3155051261-8x6t",1.6,168,"","0","2688723"],["6320638268","Gloves Basic fit saun","Basic fit saun","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-4/21233161624.jpg","6320638268",176,4416,25,0.0,0,"xqydzdxl","FBS","2809721819-ecpd",0.78,454,"","102111437","2489714"],["5763320296","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-g/7128144016.jpg","5763320296",146,4255,29,0.0,0,"TORQUOSON","FBS","TKDD47D66-3/D5FGC",0.9,355,"","0","4549439"],["6327964135","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-k/21256936004.jpg","6327964135",176,4052,23,4.9,0,"Hefeisagesai0301","FBS","YJ10716401/20748",0.79,1487,"","0","2596425"],["4324905500","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-r/20683432287.jpg","4324905500",366,4034,11,4.9,7,"Xunxun Store","FBO,FBS","JFDLMQESMNAFKVS",0.41,555,"","0","3905886"],["1883971144","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-l/7337375157.jpg","1883971144",623,3743,6,5.0,9,"Shop 2537761","FBS","S2333231-универсальный-черный",3.24,818,"","0","2537761"],["6175287942","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-6/20769440082.jpg","6175287942",521,3650,7,0.0,0,"Купец-1","FBS","lz1015GIGBASDUDSYXA",0.6,328,"","0","6001930"],["5767231641","Gloves Selona","Selona","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-j/14932795303.jpg","5767231641",512,3588,7,4.9,3,"Selona","FBO,FBS","перчатки шелковые розовые",0.2,483,"","100453625","528136"],["2842175097","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-i/6161064234.jpg","2842175097",502,3519,7,4.5,7,"store886","FBS","1752820711-zwe6",0.5,512,"","0","1545778"],["2735809503","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-s/7861223764.jpg","2735809503",428,3430,8,4.7,58,"Супер Магазин","FBS","QX-0686",1.2,267,"","0","2959220"],["3524375080","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-b/8999493815.jpg","3524375080",357,3219,9,4.8,18,"Товары на Ус","FBS","3491568055-ul2z",0.97,392,"","0","2974317"],["5914202907","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-3/20156810223.jpg","5914202907",357,3218,9,4.6,96,"PrimeBox","FBS","PBCUEMRXMNSCKK",8.0,485,"","0","5006520"],["5975617887","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-s/20142195616.jpg","5975617887",458,3212,7,5.0,1,"Tailored","FBS","TL2280-brown-onesize",2.0,835,"","0","2433471"],["5922019315","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-7/20458747555.jpg","5922019315",246,3201,13,5.0,7,"Du Hui","FBS","LHNEIZMSDLHUPZ",0.58,686,"","0","5270262"],["5766432087","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-4/14930136616.jpg","5766432087",290,3199,11,0.0,0,"ruyiruyi","FBS","5518968448-5tkf",0.22,107,"","0","2688723"],["2735810169","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-6/7861223598.jpg","2735810169",427,2994,7,4.7,137,"Супер Магазин","FBS","QX-0669",1.53,348,"","0","2959220"],["6289729286","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-e/21135217586.jpg","6289729286",268,2953,11,0.0,0,"ЛянтуКомфорт","FBS","1109-1393-ob-fU5g4",2.33,505,"","0","5882184"],["4155525587","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-6/12941297178.jpg","4155525587",207,2907,14,4.5,13,"MAISHA","FBS","Y0502OMPZMYOTUNGPAQ",1.08,387,"","0","3441685"],["3765246205","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-c/9511203396.jpg","3765246205",477,2863,6,4.9,12,"Инновации AG","FBS","3106189362-LrDK91NpdA-NN",3.0,424,"","0","2798661"],["6283469431","Gloves SEPAURORA","SEPAURORA","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-1/20363434021.jpg","6283469431",406,2847,7,5.0,0,"Moon","FBS","2734803477-c4dj",0.9,172,"","101234655","2990896"],["3181961177","Gloves Vol Textile","Vol Textile","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-n/8444160203.jpg","3181961177",281,2814,10,4.8,89,"Cloud","FBS","2917164324-gkp5",1.35,609,"","101062169","2990811"],["5676284985","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-a/14588379262.jpg","5676284985",929,2789,3,5.0,4,"Tongming","FBS","jz-xuypt0-5401867112",2.0,462,"","0","3272196"],["3291017404","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-f/8632241583.jpg","3291017404",393,2753,7,1.0,1,"huang zeqiang","FBS","1179352364-snw4",0.9,266,"","0","2435135"],["3911812933","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-q/9747323810.jpg","3911812933",547,2736,5,4.0,4,"Lxisie","FBS","14112881_4661187_Lxisie",0.79,1841,"","0","2683504"],["6030382664","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-0/20314127520.jpg","6030382664",1360,2721,2,0.0,0,"juayus","FBS","21229395_4892665_juayus",5.55,172,"","0","904983"],["3235183992","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-m/10508858266.jpg","3235183992",427,2567,6,4.1,0,"Светлый угол","FBO,FBS","1217763736-J5cEg0Wmw0-#00-596-",0.84,524,"","0","2785596"],["5940546032","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-d/14351717137.jpg","5940546032",365,2557,7,0.0,0,"yuanji store","FBS","3193255043-193813",1.2,199,"","0","3177167"],["6025995747","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-t/21590371145.jpg","6025995747",412,2476,6,5.0,1,"магазин","FBS","5571570754-pwbo",0.3,331,"","0","5597143"],["4475024100","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-o/7738293876.jpg","4475024100",136,2453,18,5.0,5,"WIDERA02","FBS","XFZJ1K77-B/SRQ6G",0.75,274,"","0","3973696"],["5868833799","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-7/8057042539.jpg","5868833799",133,2408,18,0.0,0,"TORQUOSON","FBS","DZYM10P96-R/DJKGA",0.75,293,"","0","4549439"],["5944284248","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-h/20037895037.jpg","5944284248",398,2389,6,4.8,0,"Ласковый Лес &Qb№06","FBS","5209277492+45+B1003",0.68,968,"","0","3266807"],["2877252216","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-l/7116500721.jpg","2877252216",238,2386,10,4.9,5,"Laicai универмаг","FBS","p20269181SXNTRUTQBXVLSV",1.29,1113,"","0","2781106"],["5452765459","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-7/13816897423.jpg","5452765459",289,2314,8,4.0,0,"Old-time photographs","FBS","sku-1618-ob-uH_bb",8.0,302,"","0","4476986"],["6121788718","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-p/8304774073.jpg","6121788718",229,2294,10,0.0,0,"feiying02","FBS","FSZA1A82-B/EUNG8",0.97,335,"","0","3119453"],["2925814706","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-w/8790001376.jpg","2925814706",374,2246,6,5.0,11,"Faxun Fashion Shop","FBO,FBS","xinchuang-huibai",1.36,196,"","0","3436089"],["2877258479","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-d/7116500713.jpg","2877258479",245,2206,9,4.9,5,"Laicai универмаг","FBS","p20269181NEZUKDKEQWNQIF",1.02,1176,"","0","2781106"],["6207037329","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-5/21982039529.jpg","6207037329",363,2183,6,0.0,0,"Yuting001","FBS","yzy1101-p2ka",0.45,299,"","0","3820108"],["2735814264","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-1/7861223809.jpg","2735814264",436,2182,5,4.7,40,"Супер Магазин","FBS","QX-0672",1.2,218,"","0","2959220"],["2735809775","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-d/7861224433.jpg","2735809775",435,2179,5,4.7,23,"Супер Магазин","FBS","QX-0680",1.2,518,"","0","2959220"],["6463040232","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-9/21688653141.jpg","6463040232",311,2178,7,0.0,0,"Синсю2","FBS","5942862059-s7io",0.56,91,"","0","4969813"],["6012821360","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-p/15377044669.jpg","6012821360",1073,2146,2,0.0,0,"Tianyuan Store","FBS","mz-26101221-454368",1.09,169,"","0","5117335"],["2925675835","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-b/8089499495.jpg","2925675835",524,2098,4,4.4,11,"Faxun Fashion Shop","FBS","7.25-1-yanggaomao",1.5,576,"","0","3436089"],["2995593311","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-5/8184498125.jpg","2995593311",521,2085,4,4.8,39,"ТрендСтор","FBS","mz-25102016-938908",3.05,509,"","0","2595360"],["2740340554","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-7/7865538703.jpg","2740340554",341,2050,6,4.9,7,"VibeVibes","FBS","68aab0a4c601e206362",0.9,369,"","0","1761235"],["3260344145","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-y/8576713114.jpg","3260344145",253,2030,8,4.6,3,"Joy","FBS","2666407875-fwtwG",0.44,197,"","0","3541990"],["5961157193","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-7/20093973811.jpg","5961157193",669,2008,3,0.0,0,"Счастливый домик","FBS","BCS-A-id6fazhw",2.1,253,"","0","3876541"],["3013494355","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-e/8024177750.jpg","3013494355",668,2004,3,5.0,1,"JXDJB","FBS","q7700_ob_2FO6E",1.2,54,"","0","3466616"],["2795485615","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-w/14746772660.jpg","2795485615",991,1983,2,4.9,8,"ИП Мандрик ","FBO,FBS","НаборПерч(2шт)ДевБелГолуб",0.36,345,"","0","230704"],["5922019152","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-d/20033743405.jpg","5922019152",263,1841,7,4.9,9,"songpansengsen669tan","FBS","LHNEIZMSDLHUPZ",0.58,254,"","0","4591611"],["3575697027","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-e/7009678310.jpg","3575697027",130,1822,14,4.9,3,"EINVAR","FBS","TKDH47H26-W/QPUE3",0.75,368,"","0","4033172"],["1825563079","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-c/8787331344.jpg","1825563079",355,1776,5,4.6,81,"Shop 2537761","FBS","S1-0-Средний код-черный-черный",0.32,775,"","0","2537761"],["5909346103","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-w/13822398500.jpg","5909346103",194,1753,9,5.0,4,"XzYMX","FBS","ATSA8F17-B/YWJ8G",0.9,173,"","0","5841361"],["6020139714","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-6/20280532470.jpg","6020139714",348,1744,5,0.0,0,"ТрендСтор","FBS","2943771936-k71d",0.12,371,"","0","2595360"],["6292702554","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-s/15330330928.jpg","6292702554",579,1738,3,0.0,0,"xiaoma5","FBS","xm-5198590265",0.28,111,"","0","4692715"],["3125892578","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-6/8042133606.jpg","3125892578",343,1718,5,5.0,3,"eryousi03","FBS","KFBB10Y32-Y/GHZQL",2.86,46,"","0","3144124"],["3011204019","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-d/8203502857.jpg","3011204019",165,1656,10,5.0,1,"ruyiruyi","FBS","2801926154-tmxo",1.35,450,"","0","2688723"],["5818448984","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-s/8921535724.jpg","5818448984",236,1652,7,3.8,4,"DLORIA","FBS","MRZJ9J86-B/3WNQK",1.05,94,"","0","4804545"],["3671386581","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-6/7745415378.jpg","3671386581",550,1650,3,4.5,2,"ALLGIFT05","FBS","HADQ8K81-B-L/HX8AM",1.1,335,"","0","3970624"],["3234866827","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-z/10884014603.jpg","3234866827",548,1646,3,4.4,1,"Светлый угол","FBO","1382660589-J5cBeYAy6X-#00-596-",1.5,1064,"","0","2785596"],["5656853278","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-y/14371253818.jpg","5656853278",163,1632,10,4.0,1,"AENLIX","FBS","XFZE2K52-R/F0MCB",1.08,126,"","0","4033200"],["5885102664","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-k/14515994252.jpg","5885102664",270,1624,6,5.0,0,"Gfdde","FBS","ATSA5N30-H/OWJ27",1.56,181,"","0","5842765"],["3880521733","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-2/8768011430.jpg","3880521733",536,1609,3,4.7,34,"balalala","FBS","3363023183-1t78",3.69,410,"","0","2688754"],["5991253045","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-8/8035460108.jpg","5991253045",315,1578,5,5.0,0,"DLENTRA","FBS","DZYB88J03-LH/9GX4K",1.5,190,"","0","4802406"],["5991252177","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-q/8035459550.jpg","5991252177",310,1552,5,5.0,0,"DLENTRA","FBS","DZYB88J03-BR/VE1OQ",1.5,549,"","0","4802406"],["5600630734","Gloves SpaceToBase","SpaceToBase","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-s/20834593264.jpg","5600630734",772,1545,2,4.9,0,"PB Shop","FBO,FBS","Перчатки женские ремень серые - S",0.99,940,"","102115414","2506563"],["4324912590","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-i/22177854414.jpg","4324912590",257,1543,6,4.8,6,"Xunxun Store","FBS","VPOBZEZTJGTPIFV",0.39,218,"","0","3905886"],["3158471899","Gloves Black Mustache","Black Mustache","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-r/8406475875.jpg","3158471899",372,1490,4,5.0,4,"nuonuo","FBS","2770062726-37ei",0.99,527,"","100519803","3542605"],["5991253596","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-0/8035460064.jpg","5991253596",296,1483,5,5.0,3,"DLENTRA","FBS","DZYB88J03-W/Y32C8",1.5,239,"","0","4802406"],["6154801364","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-l/20709854229.jpg","6154801364",288,1440,5,0.0,0,"Dream House St4","FBS","5005598811-owg6",0.01,615,"","0","5158059"],["6309548898","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-7/14107446835.jpg","6309548898",466,1400,3,0.0,0,"MissHandbag","FBS","通用 RU / 7-12岁/ — /剩下9件！-ob-yYyD5",1.5,125,"","0","4639610"],["6303569705","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-y/21178626118.jpg","6303569705",229,1378,6,0.0,0,"Dantra","FBS","64001932-ob-bYXIv",1.35,127,"","0","3857529"],["6456446668","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-y/21667663222.jpg","6456446668",132,1323,10,0.0,0,"Snowflake Home Decor","FBS","CGD-ST-Y-5638080071",0.55,162,"","0","3591609"],["6482081074","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-3/21749992419.jpg","6482081074",659,1319,2,0.0,0,"East Choice","FBS","50-BNST-BLACK",0.36,104,"","0","3852611"],["3147994222","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-f/8390345055.jpg","3147994222",436,1310,3,0.0,0,"Товары на Ус","FBS","2857439037-fvhv",1.2,83,"","0","2974317"],["3614743564","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-4/8221660456.jpg","3614743564",436,1308,3,0.0,0,"SERENOVA04","FBS","FSZB1A62-BRP/TKZIN",1.62,95,"","0","3970648"],["6189350440","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-b/20823091067.jpg","6189350440",652,1304,2,0.0,0,"Бриз-3","FBS","lizhi22GILCITDQZHRHA",0.43,264,"","0","5991839"],["4324916000","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-u/14705428746.jpg","4324916000",423,1270,3,4.9,7,"Xunxun Store","FBS","DKYHUCBCOAWSHVB",1.29,328,"","0","3905886"],["5240909577","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-y/21134638078.jpg","5240909577",415,1247,3,4.9,1,"Xunxun Store","FBO,FBS","IBKHODXFXJUGIR",1.35,183,"","0","3905886"],["6055176735","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-u/21677580282.jpg","6055176735",311,1247,4,0.0,0,"LPXGS","FBS","ZKSUMGEXITFKMY",0.46,74,"","0","4121068"],["6058604114","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-9/21658416525.jpg","6058604114",410,1231,3,0.0,0,"Синь Ицзе","FBS","5571570754-rsu0",0.3,187,"","0","4607409"],["5940549443","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-p/14373536893.jpg","5940549443",245,1226,5,0.0,0,"yuanji store","FBS","3193243690-396415",1.2,195,"","0","3177167"],["5694485942","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-3/20908053075.jpg","5694485942",173,1211,7,0.0,1,"MintMart","FBS","4497657128-Q9il63sZX4",1.5,608,"","0","4911431"],["5593129142","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-z/14299691975.jpg","5593129142",589,1179,2,4.5,1,"store886","FBS","2303232-dfgg1",0.5,215,"","0","1545778"],["5593134040","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-g/14299697068.jpg","5593134040",589,1178,2,4.5,2,"store886","FBS","2303232-dfgg",0.5,252,"","0","1545778"],["5757728524","Gloves UNIFIVE","UNIFIVE","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-v/14889284959.jpg","5757728524",233,1169,5,0.0,0,"Кошелёк Удачи","FBS","2755616157-j88j",0.73,251,"","101817958","3182847"],["5885103015","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-o/14515986696.jpg","5885103015",291,1164,4,5.0,2,"Gfdde","FBS","ATSA5N30-L/58R0J",1.56,240,"","0","5842765"],["6463040971","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-a/21688659226.jpg","6463040971",565,1131,2,0.0,0,"Синсю2","FBS","5903264135-87be",3.36,28,"","0","4969813"],["5621807757","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-2/9119694602.jpg","5621807757",556,1113,2,0.0,0,"Friday","FBS","0827zzz-3416-ob-SjRfD",2.14,355,"","0","5178865"],["5957123629","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-2/20079779726.jpg","5957123629",221,1105,5,4.7,1,"HUZ2","FBS","ALN013540002_HUZ2-RU_1",1.36,136,"","0","5881511"],["5975619205","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-s/20142192016.jpg","5975619205",540,1081,2,5.0,0,"Tailored","FBS","TL2280-black-onesize",2.0,193,"","0","2433471"],["5829797171","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-b/20338802759.jpg","5829797171",268,1072,4,4.5,4,"Yiwu Small Shops","FBS","PZRAFBUOUDABZP",0.65,118,"","0","3799506"],["1977064683","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-e/7425019850.jpg","1977064683",535,1070,2,4.8,199,"Универсал Плюс","FBS","1623966118-rs4J",16.0,339,"","0","2742694"],["2969184491","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-t/8053159169.jpg","2969184491",129,1039,8,4.6,9,"Международный торговый центр","FBS","1KnHaRJ4C_RJsN5VHrpxv_ob_",0.42,173,"","0","2992397"],["5448345166","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-0/13802515920.jpg","5448345166",259,1036,4,0.0,0,"Old-time photographs","FBS","sku-5016-ob-lW8Nz",18.0,279,"","0","4476986"],["6362639005","Gloves SEPAURORA","SEPAURORA","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-o/21364996596.jpg","6362639005",341,1025,3,0.0,0,"Cloud","FBS","4774018263-i3exjm",0.9,62,"","101234655","2990811"],["3384308295","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-5/7498188509.jpg","3384308295",339,1018,3,5.0,0,"Аврора (станция)","FBS","2762655385-t1pg",0.84,296,"","0","3876562"],["351579698","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-c/6495177348.jpg","351579698",499,998,2,5.0,43,"ИП Баранова Е. В.","FBS","6301384L",4.32,14,"","0","115040"],["5940552307","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-r/14354329347.jpg","5940552307",247,991,4,0.0,0,"yuanji store","FBS","3193272260-175717",1.2,156,"","0","3177167"],["6269210499","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-8/21069401912.jpg","6269210499",494,989,2,0.0,0,"a ze","FBS","3155051261-s1jh",1.6,121,"","0","2688679"],["3043848229","Gloves Genell","Genell","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1/6494780797.jpg","3043848229",988,988,1,4.7,1,"Товары на Ус","FBS","2928931072-8w9g",0.1,118,"","100348271","2974317"],["5220346180","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-c/21577497096.jpg","5220346180",318,956,3,5.0,0,"Ansi Department Store","FBS","UAJHBGUQWOXGIA",0.75,56,"","0","3479958"],["6329136628","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-5/21260349581.jpg","6329136628",318,955,3,0.0,0,"RichDay","FBS","yomi-261204-969686-VFe0-820",6.0,250,"","0","6155236"],["6148430048","Gloves Улов","Улов","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-h/12926674529.jpg","6148430048",476,953,2,4.7,0,"nalalala","FBS","xfkd-1511280515",0.94,186,"","87210222","2688838"],["5972298864","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-g/20131273240.jpg","5972298864",238,952,4,0.0,0,"ruyiruyi","FBS","5610795613-3ugo",0.22,432,"","0","2688723"],["5221586635","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-n/13023141611.jpg","5221586635",455,911,2,4.9,0,"Xunxun Store","FBS","WWBJIOUBAFIAOY",0.62,75,"","0","3905886"],["5364396802","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-1/13515689485.jpg","5364396802",451,902,2,5.0,1,"chongchenhuijing","FBS","MOVUJMLDKGQIUI",1.34,47,"","0","5439655"],["6051996904","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-u/20453014686.jpg","6051996904",444,889,2,4.6,0,"Zenaiwei Selection","FBS","HORSDSLTWQDZZC",1.36,311,"","0","3452794"],["5767442818","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-h/14901470945.jpg","5767442818",291,873,3,5.0,0,"Yunke","FBS","CJSNSUCMVLGLAF",1.8,133,"","0","5523237"],["5621809466","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-r/8322304095.jpg","5621809466",436,872,2,0.0,0,"Friday","FBS","0827zzz-3342-ob-Mwu77",2.33,153,"","0","5178865"],["5050109998","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-u/12476728866.jpg","5050109998",858,858,1,5.0,1,"доступный-mall","FBS","GG-20+8.2=28.2",0.43,116,"","0","3682600"],["3579262168","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-s/9173180656.jpg","3579262168",429,858,2,4.5,7,"Danpinmaoyi","FBS","2026.3.3MAHJYZPWHTXEFF",6.17,151,"","0","2389232"],["4155799030","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-i/9015713334.jpg","4155799030",283,851,3,5.0,1,"Кошелёк Удачи","FBS","2762969710-swr6f",1.4,274,"","0","3182847"],["5922019211","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-v/15465315703.jpg","5922019211",205,822,4,5.0,1,"Wenzhou Linqiao","FBS","LHNEIZMSDLHUPZ",0.58,125,"","0","5930355"],["4685230945","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-j/11402751187.jpg","4685230945",408,817,2,0.0,0,"El Primero","FBO","PerchiYub",0.3,222,"","0","4270350"],["5890753714","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-d/8951599237.jpg","5890753714",812,812,1,0.0,0,"bdbe","FBS","3469760257-186130",0.8,224,"","0","4042426"],["5957125810","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-3/20079778467.jpg","5957125810",203,812,4,4.7,2,"HUZ2","FBS","ALN013540001_HUZ2-RU_1",0.65,187,"","0","5881511"],["6306656214","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-n/21189586379.jpg","6306656214",799,799,1,0.0,0,"nuonuo","FBS","5990376801-llaz",0.75,12,"","0","3542605"],["6132134105","Gloves ТВОЙ СТИЛЬ","ТВОЙ СТИЛЬ","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-k/20635622120.jpg","6132134105",798,798,1,0.0,0,"WoDeDangDo","FBS","1850293544-odio",1.23,30,"","102150775","4304049"],["3699170273","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-2/9398088686.jpg","3699170273",157,788,5,4.3,12,"Выбор, который не подведет вас","FBS","mz-26032015-252587",0.59,98,"","0","3085201"],["6456446127","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-y/21667663222.jpg","6456446127",157,787,5,0.0,0,"muchen 3","FBS","CGD-ST-Y-5638080071",0.55,117,"","0","4914435"],["5468467802","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-m/13869713074.jpg","5468467802",381,762,2,4.5,4,"Taizhou nishan fushi youxian gongsi","FBS","0814FUTVSSTEREACAH",1.2,60,"","0","5425015"],["6109729608","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-u/20558582274.jpg","6109729608",759,759,1,5.0,0,"BiBiaabu","FBS","kef4-1297182934",0.49,1011,"","0","4187040"],["5628434400","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-x/8056639077.jpg","5628434400",251,755,3,4.9,0,"MERINEX02","FBS","MYZS1Y52-3/TYWMO",1.2,41,"","0","3970390"],["5628358381","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-g/7528953400.jpg","5628358381",187,751,4,5.0,1,"MERINEX02","FBS","DZYM10Q82-RR/AJ8NM",0.75,131,"","0","3970390"],["6062014539","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-u/20424192906.jpg","6062014539",248,744,3,0.0,0,"YYPthree","FBS","3354503349-546799",0.18,57,"","0","3919872"],["3332296053","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-j/10967059351.jpg","3332296053",246,740,3,0.0,0,"Мечтательный цифровой мир","FBS","2487203315-JgT2bw78fj-28#FZ",0.71,40,"","0","3206783"],["5994352233","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-z/8252709695.jpg","5994352233",736,736,1,0.0,0,"YOU XINCAI","FBS","9672-ob-KIKKT",0.2,67,"","0","5459737"],["3647798630","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-4/9304253536.jpg","3647798630",367,734,2,0.0,0,"Cloud","FBS","1704730151-usa5FfsEvopBu",0.75,1,"","0","2990811"],["5940552008","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-g/14382862936.jpg","5940552008",243,729,3,0.0,0,"yuanji store","FBS","3193265386-895950",1.2,76,"","0","3177167"],["5219149051","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-q/21337702694.jpg","5219149051",363,727,2,5.0,0,"Xiaowo Selection Store","FBS","WWBJIOUBAFIAOY",0.62,45,"","0","3774932"],["5698790345","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-g/8140744816.jpg","5698790345",362,724,2,0.0,0,"Xinglu Yuanhang","FBS","jz-f5p4s5-2961965449",0.5,10,"","0","4842396"],["3142615690","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-q/7152310898.jpg","3142615690",719,719,1,5.0,0,"Stars","FBS","1746763652-IVr7H5kEaO",1.3,260,"","0","3090052"],["6439425212","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-u/21609106230.jpg","6439425212",359,719,2,0.0,0,"balalala","FBS","2942930137-a8kbJAx",1.2,60,"","0","2688754"],["5621104443","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-l/14095491573.jpg","5621104443",359,718,2,0.0,0,"ANOR-B","FBS","MRZA31C10-6/ASU2V",1.1,94,"","0","4551188"],["3058698442","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-3/8260213719.jpg","3058698442",702,702,1,3.9,1,"balalala","FBS","2769444470-iraq",0.6,142,"","0","2688754"],["3079930883","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-w/21403824908.jpg","3079930883",691,691,1,4.3,1,"MET","FBS","#3GMJZI514Mxvula",0.98,359,"","0","2691749"],["3671388517","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-3/7745415483.jpg","3671388517",687,687,1,4.5,3,"ALLGIFT05","FBS","HADQ8K81-L-XL/VOB6I",1.1,58,"","0","3970624"],["5780206431","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-5/21837806249.jpg","5780206431",227,682,3,4.0,3,"Yue Yun","FBS","shoutao01-liww",1.5,126,"","0","3477801"],["3235167597","Gloves ONE TOY","ONE TOY","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-t/10508855321.jpg","3235167597",679,679,1,4.4,0,"ONE-TOY","FBS","1314009223-J5cJpne0WG-#01-029-",0.84,266,"","101860463","2688029"],["5973514221","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-q/15197401934.jpg","5973514221",339,678,2,0.0,0,"ChaiN Store","FBS","XCHK9030-tv0j",1.2,21,"","0","3919741"],["3524093414","Gloves Улов","Улов","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-p/8911817233.jpg","3524093414",670,670,1,3.4,3,"Товары на Ус","FBS","3137118571-4i8l",2.69,94,"","87210222","2974317"],["6462881884","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-c/21688041612.jpg","6462881884",327,654,2,0.0,0,"ruyiruyi","FBS","3656738270-xw3j",0.93,64,"","0","2688723"],["6008365937","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-y/15264823354.jpg","6008365937",325,651,2,5.0,1,"kbxSl","FBS","ATSA5P21-K/OKP18",0.75,14,"","0","5846725"],["5078794795","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-9/8189760861.jpg","5078794795",162,650,4,0.0,0,"EINVAR","FBS","FSZQ1A36-W/ZS4R9",0.75,80,"","0","4033172"],["3326280602","Gloves SEPAURORA","SEPAURORA","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-4/8696722468.jpg","3326280602",645,645,1,3.5,1,"nalalala","FBS","2734813014-qakw",1.2,46,"","101234655","2688838"],["5781177944","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-f/14984696283.jpg","5781177944",214,642,3,0.0,0,"Bheooo","FBS","3418657834-219876",1.1,93,"","0","3781638"],["6317813096","Gloves SEPAURORA","SEPAURORA","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-d/21224067637.jpg","6317813096",637,637,1,0.0,0,"a ze","FBS","4771398665-muhpo",0.9,47,"","101234655","2688679"],["3235184252","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-0/10508813460.jpg","3235184252",632,632,1,4.1,1,"Светлый угол","FBS","1314009676-J5cEg0Wmvt-#00-596-",1.89,154,"","0","2785596"],["5880193694","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-1/8389132885.jpg","5880193694",623,623,1,0.0,0,"DB FIVE","FBS","j0923RPA-6820-ob-Jo6K-",0.84,134,"","0","4126138"],["6390985079","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-m/7508489566.jpg","6390985079",207,622,3,0.0,0,"feiying03","FBS","MYZS1U76-1/3COTZ",1.8,14,"","0","3119457"],["5515121600","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-n/14031932999.jpg","5515121600",619,619,1,3.5,1,"Лёгкий Шопинг","FBO","260818X2749500717QV",1.96,12,"","0","4745100"],["5915243359","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-e/15441720638.jpg","5915243359",309,619,2,0.0,0,"Zhongjia Store","FBS","XCHK8841-5809423430",1.5,16,"","0","3498303"],["3214058685","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-2/8047059806.jpg","3214058685",307,614,2,5.0,1,"hajimi","FBS","2894936414-k3cp",0.3,416,"","0","3426834"],["2587486796","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-g/7128144016.jpg","2587486796",153,613,4,4.8,22,"weichen10","FBS","TKDD47D66-3/I44LN",0.9,117,"","0","1589014"],["6355227066","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-s/21343423816.jpg","6355227066",607,607,1,4.5,0,"store886","FBS","0223232-sf3",0.5,10,"","0","1545778"],["5451410167","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-2/11597786246.jpg","5451410167",149,598,4,5.0,1,"jHXNO","FBS","BCDD13F88-B/0KD1X",0.75,171,"","0","5325481"],["6168639061","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-m/20757480574.jpg","6168639061",595,595,1,0.0,0,"Putian City Licheng District Senyimu Department Store","FBS","sku-9818-ob-hjBK2",0.51,22,"","0","4477640"],["5871448612","Gloves GLACC","GLACC","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-f/15070566255.jpg","5871448612",594,594,1,0.0,0,"WoDeDangDo","FBS","2900604195-l0gr",0.6,29,"","100917888","4304049"],["5856219822","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-j/15248430955.jpg","5856219822",592,592,1,0.0,0,"Old-time photographs","FBS","3863-ob-K8zgm",0.42,15,"","0","4476986"],["5598354908","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-m/8221660906.jpg","5598354908",590,590,1,0.0,0,"OSTOR02","FBS","FSZB1A62-BP/VT6Y6",1.62,142,"","0","5436660"],["2995941175","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-2/7150069190.jpg","2995941175",588,588,1,3.5,6,"Товары на Ус","FBS","743849409-wtv8",1.14,78,"","0","2974317"],["3151967371","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-y/8396532178.jpg","3151967371",584,584,1,4.3,2,"guohui1shiop","FBS","NBF2_2XL",0.94,47,"","0","3085129"],["3754110142","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-2/8131344698.jpg","3754110142",584,584,1,5.0,1,"yanjin","FBS","2952957832-LpUafyV6Hj-AA",0.43,249,"","0","4182617"],["5478224184","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-z/13903569899.jpg","5478224184",582,582,1,0.0,0,"YiruStore","FBS","2853881691-Yxl7",0.23,134,"","0","3736742"],["6355227870","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-l/21343427445.jpg","6355227870",581,581,1,4.5,0,"store886","FBS","0223232-sf0",0.5,91,"","0","1545778"],["5942723182","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-5/20032520549.jpg","5942723182",289,579,2,0.0,0,"jiezhong","FBS","1003BQJQDDGWRKEXZU",0.44,135,"","0","5419790"],["3389794973","Gloves SEPAURORA","SEPAURORA","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-z/8801648099.jpg","3389794973",578,578,1,3.2,4,"nalalala","FBS","3052222205-p5qnd",1.2,293,"","101234655","2688838"],["2937507453","Gloves Про Перчатки","Про Перчатки","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-0/8032307184.jpg","2937507453",192,577,3,4.2,31,"One-one","FBS","0_ob_RYm8t",0.54,239,"","100819435","2846959"],["5772277359","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-i/14952980646.jpg","5772277359",573,573,1,5.0,1,"Old-time photographs","FBS","7792-ob-OzkoK",0.7,46,"","0","4476986"],["2990516253","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-1/8178725737.jpg","2990516253",285,571,2,5.0,4,"YEYE STORE","FBS","2354074351-2aay",0.86,56,"","0","2882927"],["6311426492","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-p/21204088441.jpg","6311426492",285,570,2,0.0,0,"Trading Store","FBS","2813952502-dr59",0.5,82,"","0","3566559"],["2842170183","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-c/7848138612.jpg","2842170183",567,567,1,4.5,12,"store886","FBS","2722804410-zve6",0.5,341,"","0","1545778"],["5793612677","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-q/15031357622.jpg","5793612677",281,562,2,0.0,0,"Du Hui","FBS","CYPDJYRKRETODG",0.5,25,"","0","5270262"],["5220736493","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-2/13023141158.jpg","5220736493",277,554,2,5.0,1,"Faxun Fashion Shop","FBS","UAJHBGUQWOXGIA",0.75,56,"","0","3436089"],["3062292925","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-e/8264983478.jpg","3062292925",276,553,2,4.9,2,"YEYE STORE","FBS","1768515757-favy",0.44,222,"","0","2882927"],["5772346651","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-w/14953341776.jpg","5772346651",552,552,1,5.0,0,"Old-time photographs","FBS","7481-ob-ky5Jp",0.84,46,"","0","4476986"],["4500566036","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-n/10943213279.jpg","4500566036",550,550,1,5.0,2,"EUZO","FBS","LZFJVHSZUQSACDA",1.0,25,"","0","4533682"],["6026066460","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-e/20299311554.jpg","6026066460",547,547,1,0.0,0,"магазин","FBS","2952957832-tyzw",0.43,23,"","0","5597143"],["5628387637","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-l/8057050473.jpg","5628387637",273,546,2,0.0,0,"MERINEX02","FBS","DZYG66S11-B/V7P4X",1.56,40,"","0","3970390"],["5244656066","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-o/21577486740.jpg","5244656066",273,546,2,5.0,0,"Ansi Department Store","FBS","NQUERTWTQGRUIG",0.62,28,"","0","3479958"],["3529963242","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-3/9074776287.jpg","3529963242",541,541,1,0.0,0,"nalalala","FBS","1185272708-n6olp",2.26,3,"","0","2688838"],["3524594175","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-k/7251323096.jpg","3524594175",180,540,3,5.0,1,"EINVAR","FBS","DZYD4D25-WR/HCA0R",1.32,17,"","0","4033172"],["6317805101","Gloves SEPAURORA","SEPAURORA","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-y/21224040982.jpg","6317805101",539,539,1,0.0,0,"a ze","FBS","2734928061-owa6j",0.9,42,"","101234655","2688679"],["5976936602","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-8/10917615680.jpg","5976936602",129,519,4,5.0,1,"EINVAR","FBS","FSZN1L72-R/APISA",0.75,88,"","0","4033172"],["3350617425","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-p/8736429445.jpg","3350617425",517,517,1,4.5,8,"KKclub","FBS","kOnUCy28oCFG29o9HBMtP_ob_",0.43,303,"","0","3474134"],["6168379310","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-9/14904089253.jpg","6168379310",517,517,1,0.0,0,"Putian City Licheng District Senyimu Department Store","FBS","sku-3154-ob-xYfI6",0.62,5,"","0","4477640"],["3262465008","Gloves Glopia","Glopia","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-c/8580307584.jpg","3262465008",515,515,1,3.7,2,"PangPang","FBS","1664084418-dpl2",1.08,86,"","100114822","3655093"],["3215869408","Gloves SEPORI","SEPORI","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-r/8502901155.jpg","3215869408",513,513,1,4.3,2,"laicai","FBS","1314011438-l4u4",0.84,212,"","74902071","3375245"],["4483453847","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-m/8365030726.jpg","4483453847",510,510,1,0.0,0,"TORQUOSON","FBS","HADA66K33-DH/DSIP9",0.82,21,"","0","4549439"],["6483140894","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-4/8221660456.jpg","6483140894",509,509,1,0.0,0,"GLOWEN","FBS","FSZB1A62-BRP/FWJRL",1.62,28,"","0","3873586"],["6148432895","Gloves Улов","Улов","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-b/14885084243.jpg","6148432895",502,502,1,0.0,0,"GuGuBer","FBS","psc9-3137118571",2.69,7,"","87210222","5922087"],["6388767517","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-8/21446384768.jpg","6388767517",246,493,2,0.0,0,"магазин товаров для дома","FBS","SX01/K4086*2",1.44,212,"","0","4510999"],["5674794302","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-9/14583169665.jpg","5674794302",486,486,1,0.0,0,"bing","FBS","2919429270-782078",8.0,174,"","0","4173891"],["5467562674","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-b/13866130559.jpg","5467562674",240,481,2,0.0,0,"Taizhou nishan fushi youxian gongsi","FBS","0814QXYKVANQQIFHSJ",1.03,21,"","0","5425015"],["4325003020","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-f/10649154615.jpg","4325003020",477,477,1,4.0,0,"yueyuefushi","FBS","JDFWSSRKBSGRXEH",0.75,13,"","0","4032519"],["4324918902","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-f/21213419667.jpg","4324918902",476,476,1,5.0,5,"Xunxun Store","FBS","LASIHUYICLYMANA",0.75,109,"","0","3905886"],["6119413890","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-f/20599482255.jpg","6119413890",237,474,2,0.0,0,"Du Hui","FBS","FKYIHVXGXTNYUE",0.43,13,"","0","5270262"],["3465458474","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-s/7852665628.jpg","3465458474",472,472,1,4.6,2,"PurePursuit","FBS","697acc2e2dcc8206361",1.2,48,"","0","2390345"],["6119412576","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-z/20599490843.jpg","6119412576",236,472,2,0.0,0,"songpansengsen669tan","FBS","FKYIHVXGXTNYUE",0.43,50,"","0","4591611"],["5780212971","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-9/21885514173.jpg","5780212971",471,471,1,0.0,0,"yuechang","FBS","shoutao01-6m95",0.83,47,"","0","3478504"],["6452615970","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-4/21654700780.jpg","6452615970",235,470,2,0.0,0,"xqydzdxl","FBS","5645146950-vkvi",0.9,80,"","0","2489714"],["3079931124","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-b/21403806095.jpg","3079931124",467,467,1,4.3,2,"MET","FBS","#3GMJZI514IldkUL",0.84,414,"","0","2691749"],["6119224803","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-f/20598852579.jpg","6119224803",230,460,2,0.0,0,"Shop 5929727","FBS","ECTPYIBAUKYOPZ",0.23,18,"","0","5929727"],["5922020182","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-c/20509666680.jpg","5922020182",226,452,2,0.0,0,"Shiheng","FBS","LHNEIZMSDLHUPZ",0.58,70,"","0","5936639"],["6508277114","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-c/21835513776.jpg","6508277114",447,447,1,0.0,0,"СмартАксесс","FBS","SKU-202611282149-01-02",0.81,4,"","0","5105813"],["3120530272","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-a/10862497702.jpg","3120530272",446,446,1,4.5,3,"Ура, наконец-то","FBS","#15@IOOV0MlBwb",0.15,213,"","0","2780645"],["5975617272","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-z/20142191231.jpg","5975617272",443,443,1,5.0,0,"Tailored","FBS","TL2280-navy-blue-onesize",2.0,134,"","0","2433471"],["2735815138","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-h/7861224041.jpg","2735815138",219,438,2,4.7,12,"Супер Магазин","FBS","QX-0677",1.2,133,"","0","2959220"],["5240225293","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-j/13097907739.jpg","5240225293",434,434,1,5.0,0,"Ding Guan International","FBS","IBKHODXFXJUGIR",1.35,18,"","0","4511191"],["4686170781","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-t/11402632829.jpg","4686170781",429,429,1,0.0,0,"El Primero","FBO","PerchiMuxaMsk",0.3,182,"","0","4270350"],["5567159064","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-4/14174000176.jpg","5567159064",428,428,1,0.0,0,"zaladadashop","FBS","za-20260818-ubu-23",2.28,60,"","0","5218780"],["4360880810","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-f/10584185919.jpg","4360880810",428,428,1,5.0,1,"zhigangliang","FBS","JFDLMQESMNAFKVS",0.41,41,"","0","4317780"],["5220067886","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-t/13023148061.jpg","5220067886",418,418,1,5.0,1,"zhigangliang","FBS","FSWRISFFJWYLYE",0.75,33,"","0","4317780"],["2345745277","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-6/7634670018.jpg","2345745277",417,417,1,5.0,1,"NiceBazaar02","FBS","1681316870-6uBz",0.6,25,"","0","2248971"],["6008823868","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-5/20243373701.jpg","6008823868",204,408,2,0.0,0,"Miawell","FBS","mz-20261012-7C17-001",1.5,62,"","0","4800387"],["3217631031","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-u/10904281410.jpg","3217631031",203,406,2,4.7,3,"Супер ремонт","FBS","1178874969-Iz5TRugiJs-#21-858-",0.4,135,"","0","2795858"],["5572608850","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-z/14229351791.jpg","5572608850",405,405,1,0.0,0,"BigTouSHUYI-02","FBS","2026.8.23SHIHAPRCVPYNZW",5.4,12,"","0","4116124"],["6325607262","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-h/21248800793.jpg","6325607262",202,404,2,0.0,0,"JCYX","FBS","mz-26111211-512997",0.98,23,"","0","3815552"],["5674804094","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-w/14583165116.jpg","5674804094",403,403,1,0.0,0,"yuan","FBS","2919429270-782078",8.0,100,"","0","3791588"],["6539574404","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-u/21938456478.jpg","6539574404",395,395,1,0.0,0,"QIVION03","FBS","FSZA1A20-LH/OBJX4",0.75,6,"","0","4614145"],["5910711599","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-o/15426493584.jpg","5910711599",393,393,1,0.0,0,"qingoushop6","FBS","FCSLKXZQPMWFWQ",1.64,12,"","0","5269766"],["5986730871","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-y/14915065138.jpg","5986730871",195,391,2,5.0,1,"EINVAR","FBS","HADS3M57-LV/Z5GOJ",0.75,213,"","0","4033172"],["3095901120","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-6/12433668882.jpg","3095901120",195,390,2,4.6,4,"Digital World Center","FBS","3#CmestIEQmJYIvvj",0.6,82,"","0","2880161"],["5754178394","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-z/14883851303.jpg","5754178394",388,388,1,0.0,0,"ChYTI","FBS","ATSA2E82-C/T6PCP",1.82,38,"","0","5303369"],["6508101307","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-y/21835294342.jpg","6508101307",387,387,1,0.0,0,"СмартАксесс","FBS","SKU-202611282131-01-05",0.7,22,"","0","5105813"],["5768253536","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-8/15426545984.jpg","5768253536",384,384,1,4.5,2,"BCSSEWEYUNJI15","FBS","FCSLKXZQPMWFWQ",1.64,89,"","0","5568464"],["2983620428","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-k/8057054576.jpg","2983620428",191,383,2,5.0,0,"yujia02","FBS","MYZS1Y22-4/DMKFH",1.2,96,"","0","3138322"],["5540379288","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-3/8456512791.jpg","5540379288",382,382,1,0.0,0,"ELENITY ONE04","FBS","MRZG6L24-4/1MWCU",0.82,4,"","0","3973393"],["5221539881","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-x/21038888265.jpg","5221539881",381,381,1,5.0,2,"Xunxun Store","FBO,FBS","UAJHBGUQWOXGIA",0.75,138,"","0","3905886"],["5221545388","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-t/13023173441.jpg","5221545388",190,380,2,4.9,1,"Xunxun Store","FBS","FSWRISFFJWYLYE",0.75,370,"","0","3905886"],["5781180613","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-j/14984706871.jpg","5781180613",375,375,1,0.0,0,"XUtwo","FBS","3795466483-311687",2.33,39,"","0","3614330"],["6539661679","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-6/21938419554.jpg","6539661679",375,375,1,0.0,0,"QIVION03","FBS","DZYG66S11-C/GEJAL",1.56,8,"","0","4614145"],["6009757611","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-j/11763699571.jpg","6009757611",187,374,2,0.0,0,"EINVAR","FBS","FSZD1J64-B/K6JFF",0.75,53,"","0","4033172"],["6052407629","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-o/20390284356.jpg","6052407629",367,367,1,0.0,0,"ming","FBS","5598014226-380516",3.45,10,"","0","3781545"],["5674801763","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-1/14583183409.jpg","5674801763",365,365,1,0.0,0,"ping","FBS","2622967740-740198",0.75,16,"","0","3791726"],["5684620131","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-y/14618981446.jpg","5684620131",365,365,1,5.0,0,"MinLi","FBS","GWIFQHQXRQQPDW",0.72,20,"","0","5606889"],["6423061384","Gloves DA`UR","DA`UR","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-6/21556409514.jpg","6423061384",363,363,1,0.0,0,"balalala","FBS","5933345717-pucl",4.0,8,"","102128932","2688754"],["5842736735","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-n/15206463851.jpg","5842736735",359,359,1,0.0,0,"bing","FBS","2887815246-679833",0.22,6,"","0","4173891"],["5242741958","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-f/13105683195.jpg","5242741958",357,357,1,5.0,1,"zhigangliang","FBO","IBKHODXFXJUGIR",1.35,57,"","0","4317780"],["5220113876","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-9/13023129105.jpg","5220113876",354,354,1,5.0,3,"zhigangliang","FBO,FBS","UAJHBGUQWOXGIA",0.75,77,"","0","4317780"],["6333467959","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-8/21273552728.jpg","6333467959",354,354,1,0.0,0,"Lucky Shop","FBS","mz-26111223-169042",0.45,25,"","0","6087130"],["6119365773","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-g/20599308520.jpg","6119365773",116,348,3,0.0,0,"songpansengsen669tan","FBS","OGCOEHGARYBNUB",0.22,104,"","0","4591611"],["5909161174","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-4/15421239868.jpg","5909161174",344,344,1,5.0,1,"RuchenStore","FBS","5624736215-g6Q5",0.94,10,"","0","3736665"],["6289725326","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-l/21135213453.jpg","6289725326",344,344,1,0.0,0,"ЛянтуКомфорт","FBS","1109-1391-ob-0phvV",2.33,209,"","0","5882184"],["5994457529","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-3/20198662455.jpg","5994457529",341,341,1,0.0,0,"opterix05","FBS","FSZD1P58-W/NJPU3",0.8,418,"","0","5114510"],["5994027697","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-a/11415180718.jpg","5994027697",335,335,1,0.0,0,"Eagle Peak","FBS","OBVJ-black",1.2,25,"","0","4905583"],["5630879796","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-k/8191610804.jpg","5630879796",334,334,1,0.0,0,"MAXGOODS06","FBS","FSZA1A20-E/8TR0Y",0.75,8,"","0","3702449"],["5560070627","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-r/21099932271.jpg","5560070627",329,329,1,5.0,0,"Магазин ЧудесJY","FBS","mz-26082209-333299",0.75,37,"","0","5315977"],["2978879450","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-s/7916754304.jpg","2978879450",327,327,1,4.9,9,"zhanqin","FBS","2354074351-FnOt",1.25,41,"","0","3474320"],["6190218987","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-y/20823262414.jpg","6190218987",316,316,1,0.0,0,"Lingque","FBS","GNSCKBEFEBMZJV",0.8,20,"","0","4682763"],["3838436208","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-i/9628571862.jpg","3838436208",309,309,1,5.0,4,"yataichuanghui","FBS","GNARZLDJIALJWAU",1.06,30,"","0","4317884"],["3761830674","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-e/7568501918.jpg","3761830674",153,307,2,0.0,0,"SERENOVA02","FBS","HADA66A43-B/NY44S",1.54,40,"","0","3970588"],["5691176780","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-r/14794555383.jpg","5691176780",306,306,1,5.0,0,"Trendy sunglasses","FBS","111c1",1.0,65,"","0","4752827"],["5686644883","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-q/14628576266.jpg","5686644883",303,303,1,5.0,1,"Lingque","FBS","AKEPSZTSWDLXCN",0.8,33,"","0","4682763"],["6423115217","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-b/22143766727.jpg","6423115217",301,301,1,0.0,0,"jingting05","FBS","MYZS2W74-M/0XDE1",1.15,25,"","0","3109446"],["3610788617","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-6/7513694970.jpg","3610788617",296,296,1,4.6,6,"AANORA","FBS","DZYL30F25-B/YT9Q8",0.82,43,"","0","4035147"],["5564595370","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-x/14201159829.jpg","5564595370",293,293,1,0.0,0,"AUSPICION","FBS","FSZD1K58-9/TASM3",0.8,16,"","0","3870267"],["5995538126","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-w/14906456816.jpg","5995538126",290,290,1,0.0,0,"GardenMaster Tools","FBS","ob-zUZ3E",1.0,47,"","0","4951998"],["3150889642","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-c/8764527972.jpg","3150889642",286,286,1,4.9,97,"Ansi Department Store","FBS","GNARZLDJIALJWAU",0.7,166,"","0","3479958"],["6416552269","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-a/13885979482.jpg","6416552269",284,284,1,0.0,0,"Lai01","FBS","1120-8952-ob-vWYm1",0.09,8,"","0","6244617"],["5977010793","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-4/20146159372.jpg","5977010793",142,284,2,5.0,1,"SUH3","FBS","ALN012682002_SUH3-RU_1",0.82,78,"","0","5882954"],["5773619894","Gloves Animio","Animio","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-h/14959078001.jpg","5773619894",283,283,1,0.0,0,"Infinite  01","FBS","ltf01-tx26912-076",0.77,42,"","101233082","2916858"],["5688591538","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-d/14636735689.jpg","5688591538",283,283,1,0.0,0,"HEtwo","FBS","1738690607-513955",0.65,41,"","0","3614989"],["5877208387","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-k/15316752800.jpg","5877208387",282,282,1,5.0,1,"Zhongrou Lvchun E-commerce Center003","FBS","HDPQJP0923-124",0.43,32,"","0","5824848"],["1678083920","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-1/7117609141.jpg","1678083920",282,282,1,4.8,65,"варежка","FBS","tshjda-0-One Size-абрикосовый-jacquard white",1.7,15,"","0","2257193"],["3122440914","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-m/7940983558.jpg","3122440914",280,280,1,5.0,0,"Doaues","FBS","14070160_3580820_Doaues",0.36,9,"","0","3066455"],["3298861429","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-4/8648354992.jpg","3298861429",139,279,2,0.0,0,"Богатей","FBS","463226776",0.12,18,"","0","2248534"],["5995728272","Gloves SYJWY","SYJWY","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-o/20202671724.jpg","5995728272",277,277,1,0.0,0,"ZP","FBS","545-2R495RE",0.5,19,"","101228078","368463"],["4946316895","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-b/12160877375.jpg","4946316895",273,273,1,5.0,0,"Ding Guan International","FBS","QQDQRGAGOCHWCA",1.8,42,"","0","4511191"],["6122755178","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-z/13796129519.jpg","6122755178",270,270,1,0.0,0,"Желаю богатства и удачи","FBS","5446322453-855895",4.0,24,"","0","4041904"],["6199703361","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-h/20853419201.jpg","6199703361",267,267,1,0.0,0,"Wangrongxia","FBS","XCJB0522-wfd5",1.5,7,"","0","2967927"],["5241268826","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-8/13100755544.jpg","5241268826",266,266,1,4.7,0,"Zhouzhou Store","FBS","NQUERTWTQGRUIG",0.62,27,"","0","3905670"],["5650421463","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-j/8168090743.jpg","5650421463",265,265,1,0.0,0,"MAXGOODS06","FBS","FSZR1A42-DH/188FL",0.82,12,"","0","3702449"],["5940549275","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-d/14356000633.jpg","5940549275",262,262,1,0.0,0,"yuanji store","FBS","3193269601-813296",1.2,64,"","0","3177167"],["5219166474","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-r/21335691375.jpg","5219166474",262,262,1,0.0,0,"Guning Selection Store","FBS","WADAFLPOONTSEH",0.41,14,"","0","3613116"],["5241339900","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-7/20807558755.jpg","5241339900",262,262,1,5.0,0,"Jianrantang Selection Store","FBS","IBKHODXFXJUGIR",1.35,121,"","0","3775286"],["5228713048","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-l/13023137901.jpg","5228713048",261,261,1,5.0,0,"Guning Selection Store","FBS","UAJHBGUQWOXGIA",0.75,26,"","0","3613116"],["5768209770","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-s/20707649992.jpg","5768209770",260,260,1,5.0,1,"Wenzhou Xuheng Crossborder Ecommerce Co., Ltd.","FBS","FCSLKXZQPMWFWQ",1.64,148,"","0","5567832"],["5831927083","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-x/15168862041.jpg","5831927083",260,260,1,0.0,0,"linweiyoutu","FBS","CCGFABZSQMYEHJ",0.49,4,"","0","5440091"],["6359854500","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-x/21233747913.jpg","6359854500",260,260,1,0.0,0,"Yachihui  Store","FBS","3150288643-o3p3",1.02,13,"","0","4521098"],["5922021949","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-2/20226661238.jpg","5922021949",259,259,1,5.0,2,"Pan Dan","FBS","LHNEIZMSDLHUPZ",0.58,128,"","0","5270391"],["5665166999","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-f/14537621895.jpg","5665166999",253,253,1,5.0,1,"yataichuanghui","FBS","CNGDEGQJDJWGAQ",0.75,38,"","0","4317884"],["5846528574","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-9/21226569741.jpg","5846528574",252,252,1,5.0,1,"xiliu2-1","FBS","mz-26091922-819544",1.15,47,"","0","5082254"],["5885104876","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-8/14515990136.jpg","5885104876",252,252,1,5.0,0,"Gfdde","FBS","ATSA5N30-M/Y6U8B",1.56,149,"","0","5842765"],["5665418663","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-u/14537695206.jpg","5665418663",251,251,1,5.0,0,"Lanjiu Selection Store","FBS","CNGDEGQJDJWGAQ",0.75,18,"","0","3780280"],["5220739496","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-m/13023138226.jpg","5220739496",250,250,1,5.0,0,"Faxun Fashion Shop","FBS","VKMMTHCDMHFBJR",1.31,41,"","0","3436089"],["4912306780","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-2/8202171782.jpg","4912306780",250,250,1,0.0,0,"SERENOVA04","FBS","DZYB35B13-MLV/AC6OB",0.75,55,"","0","3970648"],["4946316184","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-u/12170772030.jpg","4946316184",249,249,1,5.0,0,"yueyuefushi","FBS","QQDQRGAGOCHWCA",1.8,38,"","0","4032519"],["6435011858","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-t/21596448809.jpg","6435011858",248,248,1,0.0,0,"BAODAN2","FBS","11.21-ob-TXLwG",0.5,5,"","0","4024847"],["5866110575","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-w/15282828644.jpg","5866110575",243,243,1,0.0,0,"Wenzhou Xuheng Crossborder Ecommerce Co., Ltd.","FBS","NXYBAFNOQZGEXQ",1.03,20,"","0","5567832"],["5866110578","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-u/15282828858.jpg","5866110578",242,242,1,0.0,0,"BCLODMOON9","FBS","NXYBAFNOQZGEXQ",1.03,18,"","0","5566838"],["5603688373","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-8/14332438844.jpg","5603688373",237,237,1,3.8,4,"NBING","FBS","ZYC-NB-ZZST201-C1 | Blue",6.0,222,"","0","3661619"],["5751376596","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-h/8012382281.jpg","5751376596",230,230,1,5.0,0,"EINVAR","FBS","KFBA10U57-6/1MLCA",0.75,8,"","0","4033172"],["5627938974","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-a/8220796066.jpg","5627938974",228,228,1,0.0,0,"MAXGOODS05","FBS","FSZW1A55-Y/E1605",0.82,41,"","0","3702427"],["5469238438","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-6/13872249690.jpg","5469238438",227,227,1,5.0,0,"ohaSK","FBS","ATSA4N54-E/NX8Z3",1.25,61,"","0","5354134"],["6451359173","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-c/21649545840.jpg","6451359173",222,222,1,0.0,0,"xqydzdxl","FBS","5794256803-zg7pf",0.34,7,"","0","2489714"],["5781178096","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-t/14984700977.jpg","5781178096",221,221,1,0.0,0,"XUtwo","FBS","3418657834-219876",1.1,52,"","0","3614330"],["5868833515","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-u/7128196770.jpg","5868833515",217,217,1,0.0,0,"TORQUOSON","FBS","DZYD50D54-B/WSX8I",0.75,25,"","0","4549439"],["5697657139","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-k/14738358404.jpg","5697657139",211,211,1,5.0,0,"Zhouzhou Store","FBS","GSBXKEFYZPPNIZ",0.75,30,"","0","3905670"],["5910213429","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-u/15424691682.jpg","5910213429",210,210,1,0.0,0,"BLINZHANUP11","FBS","PKHCEWMBNQUUZV",1.99,10,"","0","5567587"],["6011196463","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-n/7917340379.jpg","6011196463",208,208,1,0.0,0,"ShengXiao","FBS","2736524648-RBIpoXHGbS-XX",1.03,20,"","0","4991702"],["5666747359","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-0/20202854580.jpg","5666747359",206,206,1,4.7,0,"Ding Guan International","FBS","AWFBGKIXORVVRI",0.75,53,"","0","4511191"],["6261524597","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-5/20696377721.jpg","6261524597",206,206,1,0.0,0,"Xin Liuyi","FBS","jz-261106ibia-5597734032",0.99,54,"","0","6004103"],["5913511425","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-7/15435778291.jpg","5913511425",205,205,1,0.0,0,"CHENGDING","FBS","xiaohaishoutao6",0.58,21,"","0","3320393"],["5384028654","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-e/13585765118.jpg","5384028654",201,201,1,4.8,13,"Wen Qian Department Store","FBS","EAUKDQHPXFKASY",2.96,130,"","0","4064334"],["5999745078","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-n/20076548459.jpg","5999745078",199,199,1,0.0,0,"Pan-Sen Trading","FBS","CHEYSHSSMCHXWO",0.75,32,"","0","4611166"],["5566189951","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-h/8120169701.jpg","5566189951",199,199,1,0.0,0,"isvaexan06","FBS","MYZS2R48-2/AVJ2S",0.75,26,"","0","5236462"],["5999736672","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-5/20076548801.jpg","5999736672",198,198,1,0.0,0,"songpansengsen669tan","FBS","CHEYSHSSMCHXWO",0.75,34,"","0","4591611"],["6119230496","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-a/20598870394.jpg","6119230496",198,198,1,0.0,0,"Shiheng","FBS","ECTPYIBAUKYOPZ",0.23,24,"","0","5936639"],["5645307573","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-7/14472243835.jpg","5645307573",197,197,1,0.0,0,"Yijia","FBS","YWZVWVZVVMSRVT",0.75,7,"","0","3746767"],["5999804302","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-8/20076556544.jpg","5999804302",196,196,1,0.0,0,"Pan Dan","FBS","CHEYSHSSMCHXWO",0.75,30,"","0","5270391"],["3067857351","Gloves KFMESXC","KFMESXC","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-4/7165179544.jpg","3067857351",195,195,1,4.7,0,"Zhaoshulan","FBS","XCVB0054-A3",1.0,6,"","101824441","2968035"],["5415480449","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-d/13693465129.jpg","5415480449",190,190,1,0.0,0,"Лёгкий Шопинг","FBS","260810X3080909098OZ",1.8,19,"","0","4745100"],["5060768611","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-9/12512439693.jpg","5060768611",185,185,1,5.0,1,"Faxun Fashion Shop","FBS","GZKBNGSBECEUJG",1.36,14,"","0","3436089"],["5700320334","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-7/7128143971.jpg","5700320334",182,182,1,0.0,0,"EINVAR","FBS","TKDD47D66-1/84KY9",0.9,9,"","0","4033172"],["5909346293","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-o/13822478772.jpg","5909346293",179,179,1,5.0,1,"XzYMX","FBS","ATSA8F17-C/X1KGK",0.9,43,"","0","5841361"],["5660321286","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-m/14200814434.jpg","5660321286",176,176,1,0.0,0,"MAXGOODS02","FBS","MYZS2W89-3/RZW6L",1.0,60,"","0","3702390"],["5922018911","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-k/21039840092.jpg","5922018911",174,174,1,5.0,4,"Shop 5929727","FBS","LHNEIZMSDLHUPZ",0.58,55,"","0","5929727"],["6119411069","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-x/20599486737.jpg","6119411069",171,171,1,0.0,0,"Shop 5929727","FBS","FKYIHVXGXTNYUE",0.43,12,"","0","5929727"],["5793615459","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-j/15031365859.jpg","5793615459",169,169,1,0.0,0,"Du Hui","FBS","TALZCKHMIWKLKF",0.75,8,"","0","5270262"],["6055165720","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-m/20399089018.jpg","6055165720",165,165,1,0.0,0,"Shiheng","FBS","OPDGCYESSWMBME",0.32,33,"","0","5936639"],["6459302789","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-c/8077872072.jpg","6459302789",164,164,1,0.0,0,"ANVENLYN","FBS","DZYR10B14-K/P875A",1.5,14,"","0","5080795"],["5793618323","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-q/15031372058.jpg","5793618323",160,160,1,0.0,0,"Pan Dan","FBS","CYPDJYRKRETODG",0.5,41,"","0","5270391"],["6008962582","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-o/8580857964.jpg","6008962582",156,156,1,0.0,0,"wjUCw","FBS","ATMD35U11-A/HD4L6",1.26,6,"","0","5841557"],["4203740530","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-o/8005128900.jpg","4203740530",156,156,1,0.0,0,"EINVAR","FBS","MYZS2A58-2/C1WRS",1.5,9,"","0","4033172"],["3848542163","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-c/9632219952.jpg","3848542163",155,155,1,5.0,1,"Bloom Beauty","FBS","RLST713-Wt-1pair",0.12,54,"","0","3831868"],["5079557263","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-8/8189760860.jpg","5079557263",145,145,1,0.0,0,"EINVAR","FBS","FSZQ1A36-PI/2RTPK",0.75,9,"","0","4033172"],["5698230635","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-4/14740260052.jpg","5698230635",142,142,1,0.0,0,"zhigangliang","FBS","JDGMYAKZCZKHPX",0.75,19,"","0","4317780"],["5697212624","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-b/21697510331.jpg","5697212624",136,136,1,5.0,0,"Faxun Fashion Shop","FBS","PHZGFVVAEXWSBL",0.75,16,"","0","3436089"],["6190218459","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-j/20823259051.jpg","6190218459",134,134,1,0.0,0,"Zunzun","FBS","GNSCKBEFEBMZJV",0.8,24,"","0","5607136"],["5697139050","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-t/14979466541.jpg","5697139050",130,130,1,5.0,0,"Faxun Fashion Shop","FBS","GSBXKEFYZPPNIZ",1.42,54,"","0","3436089"],["6098500542","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-f/20540763663.jpg","6098500542",105,105,1,5.0,0,"luck","FBS","TRPZYCQFRLGZND",2.96,23,"","0","5943661"],["4946313593","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-l/20030187189.jpg","4946313593",1,1,1,5.0,3,"yueyuefushi","FBS","WZJLRORGNLQXWA",1.8,73,"","0","4032519"],["5697792717","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-m/14740385494.jpg","5697792717",1,1,1,5.0,0,"yataichuanghui","FBS","GSBXKEFYZPPNIZ",0.75,5,"","0","4317884"],["5956118298","Gloves","без бренда","手套","https://ir-21.ozonstatic.cn/s3/multimedia-1-i/20076423786.jpg","5956118298",1,1,1,0.0,0,"Wenzhou Xuheng Crossborder Ecommerce Co., Ltd.","FBS","MZAPWOFOWTJAXR",0.22,50,"","0","5567832"]];
+/* ============================================================
+   0. 基础：数据整形
+   ============================================================ */
+const ST_LABEL={none:"未评估",watch:"观察",draft:"待打版",done:"已打版",drop:"放弃"};
+const BUCKETS=[[0,200,"<200"],[200,300,"200–299"],[300,500,"300–499"],[500,800,"500–799"],[800,1500,"800–1499"],[1500,1e9,"≥1500"]];
+
+const R=D.map(function(r){
+  return {sku:r[0],name:r[1],brand:r[2],cat:r[3],photo:r[4],lid:r[5],price:r[6],gmv:r[7],
+    sold:r[8],rate:r[9],rev:r[10],seller:r[11],sch:r[12],art:r[13],vol:r[14],views:r[15],
+    dt:r[16],bid:r[17],sid:r[18],
+    q:(r[1]+" "+r[2]+" "+r[0]+" "+r[13]+" "+r[11]+" "+r[3]).toLowerCase()};
+});
+const BY={};R.forEach(function(r){BY[r.sku]=r;});
+const BCNT={};R.forEach(function(r){BCNT[r.brand]=(BCNT[r.brand]||0)+1;});
+
+function rankOf(key){
+  const s=R.slice().sort(function(a,b){return a[key]-b[key];});
+  const m={},n=s.length-1;
+  s.forEach(function(o,i){m[o.sku]=n?i/n:0;});
+  return m;
+}
+const RKS=rankOf("sold"),RKR=rankOf("rev");
+
+function priceFit(p){if(!p||p<=0)return 0;if(p<200)return .5;if(p<300)return .8;if(p<=600)return 1;if(p<=900)return .7;if(p<=1500)return .45;return .25;}
+function volFit(v){if(!v||v<=0)return .4;if(v<=.8)return 1;if(v<=1.2)return .75;if(v<=2)return .45;return .2;}
+
+R.forEach(function(r){
+  r.pt={
+    demand:40*(RKS[r.sku]||0),
+    comp:20*(1-(RKR[r.sku]||0)),
+    brand:r.brand==="без бренда"?10:0,
+    price:10*priceFit(r.price),
+    rate:(r.rev>0&&r.rate)?10*(r.rate/5):0,
+    vol:10*volFit(r.vol)
+  };
+  r.score=Math.round(r.pt.demand+r.pt.comp+r.pt.brand+r.pt.price+r.pt.rate+r.pt.vol);
+  r.sig=[];
+  if(r.brand==="без бренда")r.sig.push("白牌");
+  if(r.sold>=100)r.sig.push("高销量");
+  if(r.rev<=10)r.sig.push("低评论");
+  if(r.vol&&r.vol<=1)r.sig.push("轻小件");
+  if(r.rev>0&&r.rate>=4.8)r.sig.push("高分");
+  if(r.price>=500)r.sig.push("高客单");
+});
+
+const SIGS=["白牌","高销量","低评论","轻小件","高分","高客单"];
+
+function nf(n){n=+n||0;if(n>=1e9)return (n/1e9).toFixed(2)+"B";if(n>=1e6)return (n/1e6).toFixed(1)+"M";if(n>=1e3)return (n/1e3).toFixed(1)+"k";return String(Math.round(n));}
+function money(n){return Math.round(+n||0).toLocaleString("ru-RU");}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function ozLink(r){return "https://www.ozon.ru/product/"+r.lid;}
+
+/* ============================================================
+   1. 本地状态
+   ============================================================ */
+const KEY="ozon_glove_workbench_v2";
+let STORE={items:{},log:[]};
+try{
+  const raw=localStorage.getItem(KEY);
+  if(raw){const o=JSON.parse(raw);if(o&&typeof o==="object"){STORE.items=o.items||{};STORE.log=o.log||[];}}
+}catch(e){}
+
+try{
+  if(!Object.keys(STORE.items).length){
+    const old=JSON.parse(localStorage.getItem("手套_关键词_pick")||"[]");
+    old.forEach(function(k){
+      k=String(k);
+      if(BY[k])STORE.items[k]={s:"draft",note:"",ai:"",aiS:"",ts:Date.now()};
+    });
+    if(old.length)saveStore();
+  }
+}catch(e){}
+
+function saveStore(){try{localStorage.setItem(KEY,JSON.stringify({items:STORE.items,log:STORE.log}));}catch(e){}}
+function stOf(sku){const it=STORE.items[sku];return it&&it.s?it.s:"none";}
+function itemOf(sku){return STORE.items[sku]||{s:"none",note:"",ai:"",aiS:"",ts:0};}
+
+const S={
+  q:[],brands:new Set(),pmin:0,pmax:0,sold:0,rate:0,sch:"",
+  sig:new Set(),status:new Set(),sort:"score",view:"market",limit:60,
+  page:1,boardFilter:"active",scope:"filtered",tpl:"review",bq:""
+};
+
+/* ============================================================
+   2. 筛选与排序
+   ============================================================ */
+let FL=[];
+
+function compute(){
+  const q=S.q;
+  FL=R.filter(function(r){
+    if(S.brands.size&&!S.brands.has(r.brand))return false;
+    if(S.pmin&&r.price<S.pmin)return false;
+    if(S.pmax&&r.price>S.pmax)return false;
+    if(S.sold&&r.sold<S.sold)return false;
+    if(S.rate&&r.rate<S.rate)return false;
+    if(S.sch&&String(r.sch).indexOf(S.sch)<0)return false;
+    if(S.status.size&&!S.status.has(stOf(r.sku)))return false;
+    if(S.sig.size){
+      for(const g of S.sig){if(r.sig.indexOf(g)<0)return false;}
+    }
+    if(q.length){for(let i=0;i<q.length;i++){if(r.q.indexOf(q[i])<0)return false;}}
+    return true;
+  });
+  const K={
+    score:function(r){return -r.score;},
+    sold:function(r){return -r.sold;},
+    gmv:function(r){return -r.gmv;},
+    price:function(r){return r.price;},
+    priced:function(r){return -r.price;},
+    revl:function(r){return r.rev;},
+    vol:function(r){return r.vol||9;},
+    rate:function(r){return -(r.rate||0);}
+  }[S.sort]||function(r){return -r.score;};
+  FL.sort(function(a,b){const x=K(a),y=K(b);return x<y?-1:x>y?1:0;});
+}
+
+/* ============================================================
+   3. 头部统计
+   ============================================================ */
+function evaluated(){
+  return Object.keys(STORE.items).filter(function(k){return STORE.items[k].s&&STORE.items[k].s!=="none";}).length;
+}
+function renderHead(){
+  const bs=new Set(FL.map(function(r){return r.brand;}));
+  let gmv=0;FL.forEach(function(r){gmv+=r.gmv;});
+  document.getElementById("kpis").innerHTML=
+    '<span class="kpi">筛选 SKU <b>'+FL.length.toLocaleString()+'</b></span>'+
+    '<span class="kpi">品牌 <b>'+bs.size+'</b></span>'+
+    '<span class="kpi">GMV <b>'+nf(gmv)+' ₽</b></span>';
+  const ev=evaluated();
+  document.getElementById("progBar").style.width=(ev/R.length*100).toFixed(1)+"%";
+  document.getElementById("progTxt").textContent="已评估 "+ev+" / "+R.length;
+  ["watch","draft","done","drop"].forEach(function(s){
+    const n=Object.keys(STORE.items).filter(function(k){return STORE.items[k].s===s;}).length;
+    const el=document.getElementById("n"+s.charAt(0).toUpperCase()+s.slice(1));
+    if(el)el.textContent=n;
+  });
+  document.getElementById("selbar").classList.toggle("on",ev>0);
+}
+
+/* ============================================================
+   4. 侧栏
+   ============================================================ */
+const BRANDS=(function(){
+  const m={};
+  R.forEach(function(r){
+    if(!m[r.brand])m[r.brand]={name:r.brand,sku:0,gmv:0,sold:0,rev:0,sellers:new Set(),psum:0};
+    const o=m[r.brand];o.sku++;o.gmv+=r.gmv;o.sold+=r.sold;o.rev+=r.rev;o.psum+=r.price;o.sellers.add(r.seller);
+  });
+  return Object.values(m).map(function(o){o.ap=o.sku?o.psum/o.sku:0;o.nseller=o.sellers.size;return o;})
+    .sort(function(a,b){return b.gmv-a.gmv;});
+})();
+
+function renderSide(){
+  const brow=BRANDS.map(function(b){
+      return '<label class="brandrow'+(S.brands.has(b.name)?" on":"")+'"><input type="checkbox" data-brand="'+esc(b.name)+'" '+(S.brands.has(b.name)?"checked":"")+'><span class="bn">'+esc(b.name)+'</span><span class="bc">'+b.sku+'</span></label>';
+    }).join("");
+  const sigs=SIGS.map(function(g){return '<button type="button" class="chip'+(S.sig.has(g)?" on":"")+'" data-sig="'+g+'">'+g+'</button>';}).join("");
+  const sts=["watch","draft","done","drop"].map(function(s){
+    return '<button type="button" class="chip'+(S.status.has(s)?" on":"")+'" data-status="'+s+'">'+ST_LABEL[s]+'</button>';
+  }).join("");
+  document.getElementById("side").innerHTML=
+  '<div class="fgroup"><div class="fgroup__h"><b>选品预设</b></div><div class="chips">'+
+    '<button type="button" class="chip" data-preset="white">白牌高销量</button>'+
+    '<button type="button" class="chip" data-preset="weak">低竞争</button>'+
+    '<button type="button" class="chip" data-preset="high">高客单</button>'+
+    '<button type="button" class="chip" data-preset="light">轻小件</button>'+
+  '</div></div>'+
+
+  '<div class="fgroup"><div class="fgroup__h"><b>机会信号</b><button type="button" id="clrSig">清空</button></div><div class="chips">'+sigs+'</div></div>'+
+
+  '<div class="fgroup"><div class="fgroup__h"><b>决策状态</b><button type="button" id="clrSt">清空</button></div><div class="chips">'+sts+'</div></div>'+
+
+  '<div class="fgroup"><div class="fgroup__h"><b>品牌 · '+BRANDS.length+'</b><button type="button" id="clrBrand">清空</button></div>'+
+    '<input class="field" id="bq" placeholder="过滤品牌名…" value="'+esc(S.bq)+'" style="margin-bottom:6px">'+
+    '<div class="brandbox" id="brandbox">'+brow+'</div></div>'+
+
+  '<div class="fgroup"><div class="fgroup__h"><b>售价 ₽</b></div>'+
+    '<div class="row2"><input class="field" id="pmin" type="number" placeholder="最低" value="'+(S.pmin||"")+'"><input class="field" id="pmax" type="number" placeholder="最高" value="'+(S.pmax||"")+'"></div>'+
+    '<div class="chips" style="margin-top:6px">'+
+      '<button type="button" class="chip" data-price="0,200">&lt;200</button>'+
+      '<button type="button" class="chip" data-price="200,500">200–500</button>'+
+      '<button type="button" class="chip" data-price="500,1000">500–1k</button>'+
+      '<button type="button" class="chip" data-price="1000,0">&gt;1k</button>'+
+    '</div></div>'+
+
+  '<div class="fgroup"><div class="row2" style="align-items:flex-end">'+
+    '<div style="flex:1"><div class="fgroup__h"><b>销量 ≥</b></div><input class="field" id="sold" type="number" placeholder="如 100" value="'+(S.sold||"")+'"></div>'+
+    '<div style="flex:1"><div class="fgroup__h"><b>评分 ≥</b></div><input class="field" id="rate" type="number" step="0.1" placeholder="如 4.6" value="'+(S.rate||"")+'"></div>'+
+  '</div></div>'+
+
+  '<div class="fgroup"><div class="fgroup__h"><b>发货模式</b></div><select class="field" id="sch">'+
+    '<option value="">全部</option><option value="FBO"'+(S.sch==="FBO"?" selected":"")+'>FBO 平台仓</option><option value="FBS"'+(S.sch==="FBS"?" selected":"")+'>FBS 卖家仓</option></select></div>'+
+
+  '<div class="fgroup"><div class="fgroup__h"><b>排序</b></div><select class="field" id="sort">'+
+    [["score","机会分 高→低"],["sold","销量 高→低"],["gmv","GMV 高→低"],["price","价格 低→高"],["priced","价格 高→低"],["revl","评论少→多"],["vol","体积 小→大"],["rate","评分 高→低"]]
+      .map(function(x){return '<option value="'+x[0]+'"'+(S.sort===x[0]?" selected":"")+'>'+x[1]+'</option>';}).join("")+
+  '</select></div>'+
+
+  '<div class="fgroup"><button type="button" class="btn" style="width:100%" id="resetAll">重置全部筛选</button></div>'+
+  '<div class="note">机会分只做方向排序，不是利润预测：数据缺成本、物流报价、退货率，且为头部 SKU 并集。</div>';
+
+  bindSide();
+}
+
+document.addEventListener("error", function(e){
+  const t = e.target;
+  if(!t || t.tagName !== "IMG") return;
+  const card = t.closest(".card__img") || t.closest(".dlg__img");
+  if(card){ card.classList.add("noimg"); return; }
+  const td = t.closest("td");
+  if(td){ td.classList.add("noimg"); t.style.display = "none"; }
+}, true);
+
+function bindSide(){
+  const side=document.getElementById("side");
+  side.querySelectorAll("[data-preset]").forEach(function(el){
+    el.onclick=function(){
+      const p=el.getAttribute("data-preset");
+      S.sig.clear();S.pmin=0;S.pmax=0;S.sold=0;S.rate=0;S.status.clear();
+      if(p==="white"){S.sig.add("白牌");S.sig.add("高销量");}
+      if(p==="weak"){S.sig.add("低评论");S.sold=10;}
+      if(p==="high"){S.pmin=500;}
+      if(p==="light"){S.sig.add("轻小件");S.sold=10;}
+      S.page=1;refreshSide();
+    };
+  });
+  side.querySelectorAll("[data-sig]").forEach(function(el){
+    el.onclick=function(){
+      const g=el.getAttribute("data-sig");
+      S.sig.has(g)?S.sig.delete(g):S.sig.add(g);
+      S.page=1;refreshSide();
+    };
+  });
+  side.querySelectorAll("[data-status]").forEach(function(el){
+    el.onclick=function(){
+      const s=el.getAttribute("data-status");
+      S.status.has(s)?S.status.delete(s):S.status.add(s);
+      S.page=1;refreshSide();
+    };
+  });
+  side.querySelectorAll("[data-price]").forEach(function(el){
+    el.onclick=function(){
+      const p=el.getAttribute("data-price").split(",");
+      S.pmin=+p[0];S.pmax=+p[1];S.page=1;refreshSide();
+    };
+  });
+  side.querySelectorAll("input[data-brand]").forEach(function(el){
+    el.onchange=function(){
+      const b=el.getAttribute("data-brand");
+      el.checked?S.brands.add(b):S.brands.delete(b);
+      S.page=1;refreshSide();
+    };
+  });
+  const bq=document.getElementById("bq");
+  bq.oninput=function(){
+    S.bq=bq.value.toLowerCase();
+    document.querySelectorAll("#brandbox .brandrow").forEach(function(row){
+      const t=row.querySelector(".bn").textContent.toLowerCase();
+      row.style.display=(!S.bq||t.indexOf(S.bq)>=0)?"":"none";
+    });
+  };
+  if(S.bq){
+    document.querySelectorAll("#brandbox .brandrow").forEach(function(row){
+      const t=row.querySelector(".bn").textContent.toLowerCase();
+      row.style.display=t.indexOf(S.bq)>=0?"":"none";
+    });
+  }
+  document.getElementById("clrSig").onclick=function(){S.sig.clear();S.page=1;refreshSide();};
+  document.getElementById("clrSt").onclick=function(){S.status.clear();S.page=1;refreshSide();};
+  document.getElementById("clrBrand").onclick=function(){S.brands.clear();S.page=1;refreshSide();};
+  ["pmin","pmax","sold","rate"].forEach(function(k){
+    document.getElementById(k).onchange=function(){S[k]=parseFloat(this.value)||0;S.page=1;refreshSide();};
+  });
+  document.getElementById("sch").onchange=function(){S.sch=this.value;S.page=1;refreshSide();};
+  document.getElementById("sort").onchange=function(){S.sort=this.value;refreshSide();};
+  document.getElementById("resetAll").onclick=function(){
+    S.brands.clear();S.sig.clear();S.status.clear();S.q=[];S.pmin=0;S.pmax=0;S.sold=0;S.rate=0;S.sch="";S.sort="score";S.page=1;
+    document.getElementById("q").value="";refreshSide();
+  };
+}
+
+/* ============================================================
+   5. 视图分发
+   ============================================================ */
+function refreshSide(){compute();renderHead();renderView();}
+function refresh(){refreshSide();}
+
+function renderView(){
+  const v=document.getElementById("view");
+  if(!FL.length){v.innerHTML='<div class="panel"><div class="empty">没有符合条件的 SKU<br><span style="font-size:12px;color:#9aa7b6">放宽品牌、价格或状态筛选后再看</span></div></div>';return;}
+  if(S.view==="market")renderMarket(v);
+  else if(S.view==="opp")renderOpp(v);
+  else if(S.view==="sku")renderSku(v);
+  else if(S.view==="board")renderBoard(v);
+  else renderAI(v);
+}
+
+/* ============================================================
+   6. 市场结构
+   ============================================================ */
+function median(arr){if(!arr.length)return 0;const s=arr.slice().sort(function(a,b){return a-b;});const i=Math.floor(s.length/2);return s.length%2?s[i]:(s[i-1]+s[i])/2;}
+
+function renderMarket(v){
+  let gmv=0,sold=0,wGmv=0,wSku=0;const prices=[];
+  FL.forEach(function(r){
+    gmv+=r.gmv;sold+=r.sold;prices.push(r.price);
+    if(r.brand==="без бренда"){wGmv+=r.gmv;wSku++;}
+  });
+  const med=median(prices);
+  const agg={};
+  FL.forEach(function(r){
+    if(!agg[r.brand])agg[r.brand]={name:r.brand,sku:0,gmv:0,sold:0,rev:0,psum:0,sellers:new Set()};
+    const o=agg[r.brand];o.sku++;o.gmv+=r.gmv;o.sold+=r.sold;o.rev+=r.rev;o.psum+=r.price;o.sellers.add(r.seller);
+  });
+  const bl=Object.values(agg).sort(function(a,b){return b.gmv-a.gmv;});
+  const top3=bl.slice(0,3).reduce(function(s,o){return s+o.gmv;},0);
+  const buckets=BUCKETS.map(function(b){
+    let n=0,g=0;
+    FL.forEach(function(r){if(r.price>=b[0]&&r.price<b[1]){n++;g+=r.gmv;}});
+    return {label:b[2],n:n,g:g};
+  });
+  const maxN=Math.max.apply(null,buckets.map(function(b){return b.n;}))||1;
+
+  let h='<div class="kpiCards">'+
+    '<div class="kc"><div class="k">SKU</div><div class="v">'+FL.length+'</div><div class="s">当前筛选 / 全库 '+R.length+'</div></div>'+
+    '<div class="kc"><div class="k">品牌</div><div class="v">'+bl.length+'</div><div class="s">白牌占 SKU '+(FL.length?(wSku/FL.length*100).toFixed(1):0)+'%</div></div>'+
+    '<div class="kc"><div class="k">GMV</div><div class="v">'+nf(gmv)+' ₽</div><div class="s">白牌占 '+(gmv?(wGmv/gmv*100).toFixed(1):0)+'%</div></div>'+
+    '<div class="kc"><div class="k">价格中位数</div><div class="v">'+money(med)+' ₽</div><div class="s">均价 '+money(gmv?(prices.length?FL.reduce(function(s,r){return s+r.price;},0)/FL.length:0):0)+' ₽</div></div>'+
+  '</div>';
+
+  h+='<div class="panel" style="margin-bottom:14px"><div class="panel__h"><h2>价格带分布</h2><p>柱长=SKU 数，右侧为 GMV 占比</p></div><div class="panel__b"><div class="bars">';
+  buckets.forEach(function(b){
+    h+='<div class="bar-row"><span class="gray">'+b.label+' ₽</span>'+
+      '<div class="bar-track"><div class="bar-fill'+(b.n===maxN?" acc":"")+'" style="width:'+(b.n/maxN*100).toFixed(1)+'%"></div></div>'+
+      '<span class="bar-val">'+b.n+' 条 · '+(gmv?(b.g/gmv*100).toFixed(0):0)+'%</span></div>';
+  });
+  h+='</div></div></div>';
+
+  h+='<div class="panel"><div class="panel__h"><h2>品牌结构 · 按 GMV</h2><p>点"只看"把该品牌灌进筛选</p></div><div class="tw"><table><thead><tr>'+
+    '<th>#</th><th>品牌</th><th class="num">SKU</th><th class="num">GMV ₽</th><th class="num">占比</th><th class="num">均价 ₽</th><th class="num">销量</th><th class="num">评论</th><th class="num">卖家</th><th></th></tr></thead><tbody>';
+  bl.slice(0,15).forEach(function(b,i){
+    h+='<tr><td class="gray">'+(i+1)+'</td>'+
+      '<td><b>'+esc(b.name)+'</b>'+(b.name==="без бренда"?' <span class="tag">白牌</span>':"")+'</td>'+
+      '<td class="num">'+b.sku+'</td><td class="num">'+money(b.gmv)+'</td>'+
+      '<td class="num">'+(gmv?(b.gmv/gmv*100).toFixed(2):0)+'%</td>'+
+      '<td class="num">'+money(b.psum/b.sku)+'</td><td class="num">'+money(b.sold)+'</td>'+
+      '<td class="num">'+nf(b.rev)+'</td><td class="num">'+b.sellers.size+'</td>'+
+      '<td><button class="btn sm" type="button" data-only-brand="'+esc(b.name)+'">只看</button></td></tr>';
+  });
+  h+='</tbody></table></div></div>';
+
+  h+='<div class="panel" style="margin-top:14px"><div class="panel__h"><h2>结构读数</h2><p>用于判断该不该进、怎么进</p></div><div class="panel__b legend">'+
+    '<div>① 白牌占 GMV <b>'+(gmv?(wGmv/gmv*100).toFixed(1):0)+'%</b>、占 SKU <b>'+(FL.length?(wSku/FL.length*100).toFixed(1):0)+'%</b>：类目以无品牌通货为主，打版（贴自己的标）比做品牌溢价更现实。</div>'+
+    '<div style="margin-top:6px">② Top3 品牌合计 GMV 占比 <b>'+(gmv?(top3/gmv*100).toFixed(1):0)+'%</b>：头部靠单品爆发而非铺货，说明"一个爆款 SKU + 高评分"能吃掉大部分流量。</div>'+
+    '<div style="margin-top:6px">③ 价格中位数 <b>'+money(med)+' ₽</b>，'+ (function(){let n=0;FL.forEach(function(r){if(r.price>=200&&r.price<500)n++;});return FL.length?(n/FL.length*100).toFixed(0):0;})() +'% 的 SKU 落在 200–499 ₽：主战场在低价带，想避开价格战就要在材质/组合装/场景上做区分。</div>'+
+    '<div style="margin-top:6px">④ 多数 SKU 评论数为个位数（中位 <b>'+median(FL.map(function(r){return r.rev;}))+'</b>）：新品切入的评论门槛不高，但反过来也意味着复购与信任要靠内容和评价运营补。</div>'+
+  '</div></div>'+
+  '<div class="warn" style="margin-top:14px">口径提醒：数据是 what-to-sell data/v3 的头部 SKU 并集（单条件硬顶 1000 条），不是全市场总量；缺失成本、物流报价与退货率，所有"机会"只用于排序与初筛，不能直接当利润结论。</div>';
+
+  v.innerHTML=h;
+}
+
+/* ============================================================
+   7. 机会清单
+   ============================================================ */
+function statusChip(sku){
+  const s=stOf(sku);
+  return '<span class="st '+s+'"><i></i>'+ST_LABEL[s]+'</span>';
+}
+function statusSelect(sku){
+  const cur=stOf(sku);
+  return '<select class="stsel" data-st="'+sku+'">'+["none","watch","draft","done","drop"].map(function(s){
+    return '<option value="'+s+'"'+(cur===s?" selected":"")+'>'+ST_LABEL[s]+'</option>';
+  }).join("")+'</select>';
+}
+function scoreBtn(r){
+  return '<button type="button" class="score" data-detail="'+r.sku+'" title="看评分构成"><b>'+r.score+'</b><span class="bar"><i style="width:'+r.score+'%"></i></span></button>';
+}
+
+function renderOpp(v){
+  const list=FL.slice(0,S.limit);
+  let h='<div class="panel" style="margin-bottom:12px"><div class="panel__h">'+
+    '<h2>机会清单</h2><p>按机会分排序，先看「需求强 + 竞争弱 + 可打版」的交集</p>'+
+    '<span style="margin-left:auto;display:flex;gap:6px;align-items:center">'+
+      '<span class="gray" style="font-size:11px">显示 '+list.length+' / '+FL.length+'</span>'+
+    '</span></div>'+
+    '<div class="panel__b" style="padding:10px 14px"><details><summary style="cursor:pointer;font-size:11.5px;color:var(--mut)">机会分怎么算（权重可核对，不做黑箱）</summary>'+
+    '<div class="legend" style="margin-top:8px">需求 40（销量分位）· 竞争 20（评论数越少得分越高）· 白牌 10 · 价格带 10（300–600₽ 满分）· 口碑 10（评分/5）· 轻小 10（体积越小越高分）。点任意分数可看单项拆解。</div></details></div></div>';
+
+  h+='<div class="grid">';
+  list.forEach(function(r){
+    const tags=r.sig.slice(0,4).map(function(g){return '<span class="tag'+(g==="高销量"?" green":g==="白牌"?" blue":"")+'">'+g+'</span>';}).join("");
+    h+='<div class="card">'+
+      '<div class="card__img"><a href="'+ozLink(r)+'" target="_blank"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="'+r.photo+'" alt=""></a>'+
+        '<span class="card__sc">'+r.score+'</span><span class="card__st st '+stOf(r.sku)+'"><i></i>'+ST_LABEL[stOf(r.sku)]+'</span></div>'+
+      '<div class="card__b">'+
+        '<div class="card__brand"><span>'+esc(r.brand)+'</span><span>同牌 '+BCNT[r.brand]+' SKU</span></div>'+
+        '<div class="card__name" title="'+esc(r.name)+'">'+esc(r.name)+'</div>'+
+        '<div class="card__m"><span>价 <b>'+money(r.price)+'₽</b></span><span>销 <b>'+nf(r.sold)+'</b></span></div>'+
+        '<div class="card__m"><span>GMV <b>'+nf(r.gmv)+'₽</b></span><span>评 <b>'+(r.rev?r.rate.toFixed(1):"—")+'</b> ('+nf(r.rev)+')</span></div>'+
+        '<div class="card__tags">'+tags+'<span class="tag">'+r.vol+'L</span><span class="tag">'+esc(r.sch)+'</span></div>'+
+        '<div class="card__f"><button class="btn sm" type="button" data-detail="'+r.sku+'">详情</button>'+statusSelect(r.sku)+'</div>'+
+      '</div></div>';
+  });
+  h+='</div>';
+  if(FL.length>S.limit)h+='<div style="text-align:center;margin:18px 0"><button class="btn" type="button" id="moreOpp">再加载 60 个</button></div>';
+  v.innerHTML=h;
+  document.getElementById("moreOpp").onclick=function(){S.limit+=60;renderView();};
+}
+
+/* ============================================================
+   8. 全量明细
+   ============================================================ */
+function renderSku(v){
+  const ps=60,total=Math.ceil(FL.length/ps);
+  if(S.page>total)S.page=total;
+  const page=FL.slice((S.page-1)*ps,S.page*ps);
+  let h='<div class="hint">共 '+FL.length.toLocaleString()+' 条 · 第 '+S.page+' / '+total+' 页 · 点分数看构成，状态下拉即入清单</div>'+
+    '<div class="panel"><div class="tw"><table><thead><tr>'+
+    '<th>图</th><th>品牌</th><th>品名</th><th class="num">价₽</th><th class="num">销量</th><th class="num">GMV₽</th>'+
+    '<th class="num">评论</th><th class="num">评分</th><th class="num">体积</th><th class="num">机会分</th><th>状态</th><th>SKU</th><th>卖家</th><th>模式</th></tr></thead><tbody>';
+  page.forEach(function(r){
+    h+='<tr>'+
+      '<td><a href="'+ozLink(r)+'" target="_blank"><img class="pimg" loading="lazy" decoding="async" referrerpolicy="no-referrer" src="'+r.photo+'" alt=""></a></td>'+
+      '<td><span class="tag">'+esc(r.brand)+'</span></td>'+
+      '<td class="pname" title="'+esc(r.name)+'">'+esc(r.name)+'</td>'+
+      '<td class="num">'+money(r.price)+'</td>'+
+      '<td class="num">'+money(r.sold)+'</td>'+
+      '<td class="num">'+money(r.gmv)+'</td>'+
+      '<td class="num">'+money(r.rev)+'</td>'+
+      '<td class="num">'+(r.rev?r.rate.toFixed(1):"—")+'</td>'+
+      '<td class="num">'+(r.vol||"—")+'</td>'+
+      '<td class="num">'+scoreBtn(r)+'</td>'+
+      '<td>'+statusSelect(r.sku)+'</td>'+
+      '<td class="mono"><a href="'+ozLink(r)+'" target="_blank">'+r.sku+'</a></td>'+
+      '<td class="pname" style="max-width:120px" title="'+esc(r.seller)+'">'+esc(r.seller)+'</td>'+
+      '<td class="gray">'+esc(r.sch)+'</td></tr>';
+  });
+  h+='</tbody></table></div></div>'+
+    '<div style="display:flex;gap:8px;align-items:center;justify-content:center;margin:16px 0">'+
+    '<button class="btn" type="button" id="prevPg">上一页</button><span class="gray">'+S.page+' / '+total+'</span>'+
+    '<button class="btn" type="button" id="nextPg">下一页</button>'+
+    '<button class="btn" type="button" id="expFl">导出当前筛选</button></div>';
+  v.innerHTML=h;
+  document.getElementById("prevPg").onclick=function(){if(S.page>1){S.page--;renderView();window.scrollTo({top:0,behavior:"smooth"});}};
+  document.getElementById("nextPg").onclick=function(){if(S.page<total){S.page++;renderView();window.scrollTo({top:0,behavior:"smooth"});}};
+  document.getElementById("expFl").onclick=function(){exportRows(FL,"当前筛选");};
+}
+
+/* ============================================================
+   9. 打版看板
+   ============================================================ */
+function renderBoard(v){
+  const sets={active:["draft","done"],draft:["draft"],done:["done"],watch:["watch"],all:["watch","draft","done","drop"]}[S.boardFilter]||["draft","done"];
+  const list=FL.filter(function(r){return sets.indexOf(stOf(r.sku))>=0;});
+  let h='<div class="panel" style="margin-bottom:12px"><div class="panel__h">'+
+    '<h2>打版看板</h2><p>清单里只留你做过决定的东西</p>'+
+    '<div style="margin-left:auto;display:flex;gap:6px;align-items:center">'+
+      '<select class="field" id="boardFilter" style="width:auto;padding:4px 8px">'+
+        [["active","待打版 + 已打版"],["draft","仅待打版"],["done","仅已打版"],["watch","观察中"],["all","全部已评估"]]
+          .map(function(x){return '<option value="'+x[0]+'"'+(S.boardFilter===x[0]?" selected":"")+'>'+x[1]+'</option>';}).join("")+
+      '</select>'+
+      '<button class="btn sm" type="button" id="expBoard">导出清单</button>'+
+      '<button class="btn sm" type="button" id="printBoard">打印</button>'+
+    '</div></div></div>';
+
+  if(!list.length){
+    h+='<div class="panel"><div class="empty">还没有'+ (S.boardFilter==="draft"?"待打版":"对应状态") +'的 SKU<br>'+
+      '<span style="font-size:12px;color:#9aa7b6">去「机会清单」把值得试的标成"待打版"，会自动汇总到这里</span><br>'+
+      '<button class="btn" type="button" style="margin-top:14px" onclick="goView(\'opp\')">去机会清单</button></div></div>';
+    v.innerHTML=h;bindBoard(v);return;
+  }
+
+  h+='<div class="grid">';
+  list.forEach(function(r){
+    const it=itemOf(r.sku);
+    h+='<div class="card">'+
+      '<div class="card__img"><a href="'+ozLink(r)+'" target="_blank"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="'+r.photo+'" alt=""></a>'+
+        '<span class="card__sc">'+r.score+'</span></div>'+
+      '<div class="card__b">'+
+        '<div class="card__brand"><span>'+esc(r.brand)+'</span><span>'+money(r.price)+'₽</span></div>'+
+        '<div class="card__name" title="'+esc(r.name)+'">'+esc(r.name)+'</div>'+
+        (it.note?'<div class="tag" style="white-space:normal;line-height:1.5" title="'+esc(it.note)+'">备注：'+esc(it.note.length>42?it.note.slice(0,42)+"…":it.note)+'</div>':"")+
+        (it.ai?'<div class="legend" style="font-size:11px">AI：'+esc(it.ai)+(it.aiS?' → '+ST_LABEL[it.aiS]:'')+'</div>':"")+
+        '<div class="card__f"><button class="btn sm" type="button" data-detail="'+r.sku+'">详情</button>'+
+        '<span class="mono">'+r.sku+'</span></div>'+
+        statusSelect(r.sku)+
+      '</div></div>';
+  });
+  h+='</div>';
+  v.innerHTML=h;bindBoard(v);
+}
+function bindBoard(v){
+  const bf=document.getElementById("boardFilter");
+  if(bf)bf.onchange=function(){S.boardFilter=this.value;renderView();};
+  const eb=document.getElementById("expBoard");
+  if(eb)eb.onclick=function(){exportRows(FL.filter(function(r){const s=stOf(r.sku);return s==="draft"||s==="done";}),"打版清单");};
+  const pb=document.getElementById("printBoard");
+  if(pb)pb.onclick=function(){window.print();};
+}
+
+/* ============================================================
+   10. AI 协作
+   ============================================================ */
+const TPL={
+  review:{name:"选品评审（逐条给结论）",task:
+"任务：逐条评审，判断哪些值得打版测试。\n"+
+"对每个 SKU 给出：建议（打版 / 观察 / 放弃）+ 一句理由（≤40 字），并指出最大的一个风险。\n"+
+"输出格式：每行 `SKU|建议|理由`，不要表格、不要额外解释。"},
+  pricing:{name:"定价与差异化",task:
+"任务：基于价格带与销量分布，给出进入策略。\n"+
+"1) 每个 SKU 建议的进入价格区间（₽）与理由；2) 可做的差异化（材质/组合装/尺码/包装/场景）；3) 明确不建议跟的价格带。\n"+
+"输出格式：先 3 条总结，再每行 `SKU|建议价|理由`。"},
+  risk:{name:"合规与经营风险",task:
+"任务：从合规与经营风险复核这批 SKU。\n"+
+"重点看：商标与外观专利、EAC/TR CU 认证、季节性、体积与物流成本、退货风险。\n"+
+"输出格式：每行 `SKU|建议|风险点`，建议仍取 打版 / 观察 / 放弃。"}
+};
+
+function scopeRows(){
+  if(S.scope==="top")return FL.slice().sort(function(a,b){return b.score-a.score;}).slice(0,20);
+  if(S.scope==="action")return R.filter(function(r){const s=stOf(r.sku);return s==="watch"||s==="draft"||s==="done";});
+  return FL;
+}
+
+function buildPrompt(){
+  let rows=scopeRows();
+  const CAP=60, clipped=rows.length>CAP;
+  if(clipped){
+    rows=rows.slice().sort(function(a,b){return b.score-a.score;}).slice(0,CAP);
+  }
+  const head=[
+"你是 Ozon 俄罗斯站的家居/服饰类目选品顾问。下面是「手套」类目头部 SKU 的在售数据，请你基于数据做判断，不要补充不存在的事实。",
+"",
+"数据口径（重要）：",
+"- 来源：seller.ozon.ru what-to-sell / ozon-bestsellers（data/v3），采集 2026-12-08。",
+"- 范围：单条件硬顶 1000 条、三个排序键的并集，即头部 SKU 的并集，不是全市场总量。",
+"- 缺失：采购成本、物流报价、退货率、广告成本。因此不要计算利润，只做方向性判断。",
+"- 销量/GMV/评论数为平台接口口径；评分为 0 表示暂无评分。",
+"",
+"字段说明：SKU | 品牌 | 品名 | 售价₽ | 销量 | GMV₽ | 评论数 | 评分 | 体积L | 机会分(0-100) | 当前人工状态",
+"",
+TPL[S.tpl].task,
+"",
+"--- 数据开始 ---"
+  ].join("\n");
+  const body=rows.map(function(r){
+    return [r.sku,r.brand,String(r.name).replace(/\|/g,"/"),r.price,r.sold,r.gmv,r.rev,r.rate,r.vol,r.score,ST_LABEL[stOf(r.sku)]].join(" | ");
+  }).join("\n");
+  const tail="\n--- 数据结束 ---\n共 "+rows.length+" 条。"+(clipped?"\n（已按机会分取前 "+CAP+" 条，其余在「全量明细」里看）":"");
+  return head+"\n"+body+tail;
+}
+
+function renderAI(v){
+  const rows=scopeRows();
+  const items=Object.keys(STORE.items).filter(function(k){return (STORE.items[k].s&&STORE.items[k].s!=="none")||STORE.items[k].ai;});
+  const withAI=items.filter(function(k){return STORE.items[k].ai;});
+  let agree=0,conflict=0;
+  withAI.forEach(function(k){
+    const a=STORE.items[k].aiS||normSug(STORE.items[k].ai);
+    if(a&&STORE.items[k].s&&STORE.items[k].s!=="none"){if(a===STORE.items[k].s)agree++;else conflict++;}
+  });
+
+  let h='<div class="ai">';
+
+  /* 左：生成 */
+  h+='<div class="ai__col">'+
+    '<div class="panel"><div class="panel__h"><h2>① 给 AI 的上下文</h2><p>把当前判断范围打包成一段可复用的 prompt</p></div><div class="panel__b">'+
+      '<div class="warn" style="margin-bottom:12px">这类数据只够做方向和排序，不够做利润测算。prompt 里已写明缺失字段，避免 AI 编数字。</div>'+
+      '<div class="step">范围</div>'+
+      '<select class="field" id="scope" style="margin-bottom:10px">'+
+        [["filtered","当前筛选（"+FL.length+" 条）"],["top","机会分 Top 20"],["action","我做过决定的（"+items.length+" 条）"]]
+          .map(function(x){return '<option value="'+x[0]+'"'+(S.scope===x[0]?" selected":"")+'>'+x[1]+'</option>';}).join("")+
+      '</select>'+
+      '<div class="step">模板</div>'+
+      '<select class="field" id="tpl" style="margin-bottom:10px">'+
+        Object.keys(TPL).map(function(k){return '<option value="'+k+'"'+(S.tpl===k?" selected":"")+'>'+TPL[k].name+'</option>';}).join("")+
+      '</select>'+
+      '<div class="acts" style="margin-bottom:10px"><button class="btn pri" type="button" id="genPrompt">生成 prompt（'+rows.length+' 条）</button>'+
+        '<button class="btn" type="button" id="copyPrompt">复制</button>'+
+        '<button class="btn" type="button" id="dlPrompt">下载 .md</button></div>'+
+      '<textarea class="field promptBox" id="promptBox" spellcheck="false"></textarea>'+
+    '</div></div>'+
+
+    '<div class="panel"><div class="panel__h"><h2>② 人机分工</h2></div><div class="panel__b legend">'+
+      '<div><b>AI 该做</b>：批量读数据、给初判、指出风险、生成候选理由。</div>'+
+      '<div style="margin-top:6px"><b>你该做</b>：决定最终状态、补 AI 看不到的信息（工厂报价、专利、退货、季节），并对结论负责。</div>'+
+      '<div style="margin-top:6px"><b>落库规则</b>：AI 的建议先记为"AI 建议"，只有你手动改状态才算"人工决策"。两者不一致的会单独标出来，方便复核。</div>'+
+    '</div></div>'+
+  '</div>';
+
+  /* 右：回填 + 台账 */
+  h+='<div class="ai__col">'+
+    '<div class="panel"><div class="panel__h"><h2>③ 把 AI 结论贴回来</h2><p>一行一条，格式 SKU|建议|理由</p></div><div class="panel__b">'+
+      '<div class="legend" style="margin-bottom:8px">建议只认四种：<span class="tag blue">打版</span> <span class="tag">观察</span> <span class="tag">放弃</span> <span class="tag green">已打版</span>。理由会写进该 SKU 的备注，导入后可逐条复核。</div>'+
+      '<textarea class="field" id="pasteBox" placeholder="6024531660|打版|白牌高销量，建议先做 3 个颜色测试&#10;6230224661|观察|单价偏高，评论少，先看竞品评价"></textarea>'+
+      '<div class="acts" style="margin-top:9px"><button class="btn pri" type="button" id="importBtn">导入并写入台账</button>'+
+        '<span class="legend" id="importMsg" style="align-self:center"></span></div>'+
+    '</div></div>'+
+
+    '<div class="panel"><div class="panel__h"><h2>决策台账</h2><p>'+items.length+' 条已评估 · AI 建议 '+withAI.length+' 条 · 一致 '+agree+' / 冲突 '+conflict+'</p>'+
+      '<button class="btn sm" type="button" id="expLedger" style="margin-left:auto">导出 CSV</button></div>'+
+      '<div class="tw"><table class="ledger"><thead><tr><th>SKU</th><th>品牌</th><th>价₽</th><th>机会</th><th>人工状态</th><th>AI 建议</th><th>一致性</th><th>备注</th><th>更新</th></tr></thead><tbody>';
+  const sorted=items.slice().sort(function(a,b){return (STORE.items[b].ts||0)-(STORE.items[a].ts||0);});
+  if(!sorted.length){
+    h+='<tr><td colspan="9" style="padding:28px;text-align:center;color:#9aa7b6">还没有决策记录。去机会清单标状态，或先导入一批 AI 结论。</td></tr>';
+  }
+  sorted.slice(0,80).forEach(function(k){
+    const r=BY[k];const it=STORE.items[k];
+    const a=it.aiS||normSug(it.ai);
+    const cls=(!a||!it.s||it.s==="none")?"na":(a===it.s?"ok":"no");
+    const txt=!a?"未判定":((!it.s||it.s==="none")?"待人工判定":(a===it.s?"一致":"冲突"));
+    h+='<tr><td class="mono">'+k+'</td><td><span class="tag">'+esc(r.brand)+'</span></td>'+
+      '<td class="num">'+money(r.price)+'</td><td class="num">'+scoreBtn(r)+'</td>'+
+      '<td>'+statusSelect(k)+'</td>'+
+      '<td class="gray" style="max-width:150px">'+esc(it.ai||"—")+'</td>'+
+      '<td><span class="conf '+cls+'">'+txt+'</span></td>'+
+      '<td><span class="noteText" title="'+esc(it.note)+'">'+esc(it.note||"—")+'</span></td>'+
+      '<td class="gray" style="font-size:10.5px">'+(it.ts?new Date(it.ts).toLocaleDateString("zh-CN"):"—")+'</td></tr>';
+  });
+  h+='</tbody></table></div></div>'+
+    '<div class="legend" style="margin-top:10px">台账存本机浏览器 localStorage（键 '+KEY+'），换机器不会同步；要长期留存请点导出 CSV。</div>'+
+  '</div></div>';
+
+  v.innerHTML=h;
+
+  /* 绑定 */
+  const box=document.getElementById("promptBox");
+  box.value=buildPrompt();
+  document.getElementById("scope").onchange=function(){S.scope=this.value;renderView();};
+  document.getElementById("tpl").onchange=function(){S.tpl=this.value;renderView();};
+  document.getElementById("genPrompt").onclick=function(){
+    box.value=buildPrompt();
+    document.getElementById("genPrompt").textContent="生成 prompt（"+scopeRows().length+" 条）";
+  };
+  document.getElementById("copyPrompt").onclick=function(){copyText(box.value,this);};
+  document.getElementById("dlPrompt").onclick=function(){
+    download("ozon-手套-AI输入-"+new Date().toISOString().slice(0,10)+".md",box.value,"text/markdown;charset=utf-8");
+  };
+  document.getElementById("importBtn").onclick=function(){
+    const txt=document.getElementById("pasteBox").value;
+    const res=importAI(txt);
+    const msg=res.ok?
+      '<span style="color:var(--done)">✓ 写入 '+res.ok+' 条</span>'+(res.bad?' <span style="color:#b42318">· '+res.bad+' 行格式不对</span>':"")+(res.unknown?' <span style="color:#8a5a00">· '+res.unknown+' 条 SKU 不在库内</span>':"")
+      :'<span style="color:#b42318">没有识别到有效行，检查格式：SKU|建议|理由</span>';
+    if(res.ok){compute();renderHead();renderView();}
+    const m=document.getElementById("importMsg");if(m)m.innerHTML=msg;
+  };
+  document.getElementById("expLedger").onclick=exportLedger;
+}
+
+function normSug(t){
+  t=String(t||"");
+  if(/已打版|已发/.test(t))return "done";
+  if(/打版|打样|试单|做/.test(t)&&!/不做|放弃/.test(t))return "draft";
+  if(/观察|跟进|待定/.test(t))return "watch";
+  if(/放弃|不做|跳过|否/.test(t))return "drop";
+  return "";
+}
+
+function importAI(txt){
+  const lines=String(txt).split(/\r?\n/);
+  let ok=0,bad=0,unknown=0;
+  lines.forEach(function(line){
+    line=line.trim().replace(/^\|/,"").replace(/\|$/,"");
+    if(!line||line.indexOf("|")<0)return;
+    const p=line.split("|").map(function(s){return s.trim();});
+    if(p.length<2){bad++;return;}
+    const sku=p[0].replace(/[^0-9]/g,"");
+    if(!BY[sku]){unknown++;return;}
+    const sug=normSug(p[1]);
+    if(!sug){bad++;return;}
+    const it=STORE.items[sku]||{s:"none",note:"",ai:"",ts:0};
+    it.ai=p[1];
+    it.aiS=sug;
+    it.note=(p[2]||it.note||"").slice(0,200);
+    it.s=it.s||"none";
+    it.ts=Date.now();
+    STORE.items[sku]=it;ok++;
+  });
+  if(ok){
+    STORE.log.unshift({t:Date.now(),n:ok,src:"import"});
+    STORE.log=STORE.log.slice(0,30);
+    saveStore();
+  }
+  return {ok:ok,bad:bad,unknown:unknown};
+}
+
+/* ============================================================
+   11. 详情弹窗
+   ============================================================ */
+let dlgSku=null;
+function openDetail(sku){
+  const r=BY[sku];if(!r)return;
+  dlgSku=sku;
+  const it=itemOf(sku);
+  document.getElementById("dTitle").textContent=r.name;
+  document.getElementById("dSub").textContent="SKU "+r.sku+" · "+r.brand+" · "+r.sch+" · "+(r.seller||"");
+  const parts=[
+    ["需求 40",r.pt.demand,40],["竞争 20",r.pt.comp,20],["白牌 10",r.pt.brand,10],
+    ["价格 10",r.pt.price,10],["口碑 10",r.pt.rate,10],["轻小 10",r.pt.vol,10]
+  ];
+  let bd='<div class="breakdown">';
+  parts.forEach(function(p){
+    bd+='<div class="bd-row"><span>'+p[0]+'</span><div class="bd-track"><i style="width:'+(p[1]/p[2]*100).toFixed(1)+'%"></i></div><span class="num">'+p[1].toFixed(1)+'</span></div>';
+  });
+  bd+='</div>';
+  document.getElementById("dBody").innerHTML=
+    '<div class="dlg__grid">'+
+      '<div class="dlg__img"><img src="'+r.photo+'" alt="" referrerpolicy="no-referrer"><div class="kv">'+
+        '<span class="k">售价</span><span><b>'+money(r.price)+' ₽</b></span>'+
+        '<span class="k">销量</span><span>'+money(r.sold)+'</span>'+
+        '<span class="k">GMV</span><span>'+money(r.gmv)+' ₽</span>'+
+        '<span class="k">评论</span><span>'+money(r.rev)+'</span>'+
+        '<span class="k">评分</span><span>'+(r.rev?r.rate.toFixed(1):"暂无评分")+'</span>'+
+        '<span class="k">体积</span><span>'+(r.vol||"—")+' L</span>'+
+        '<span class="k">同牌 SKU</span><span>'+BCNT[r.brand]+'</span>'+
+        '<span class="k">卖家货号</span><span class="mono">'+esc(r.art||"—")+'</span>'+
+      '</div></div>'+
+      '<div>'+
+        '<div style="display:flex;align-items:center;gap:10px"><span style="font-size:11px;color:var(--mut)">机会分</span>'+
+          '<b style="font-size:24px;letter-spacing:-.6px">'+r.score+'</b><span class="gray">/ 100</span></div>'+
+        bd+
+        '<div class="legend" style="margin-top:10px">需求=销量在 469 条里的分位；竞争=评论数反向分位；价格带 300–600₽ 满分；体积 ≤0.8L 满分。</div>'+
+        '<div style="margin-top:14px" class="step">人工状态</div>'+
+        '<select class="field" id="dStatus" style="max-width:160px">'+["none","watch","draft","done","drop"].map(function(s){
+          return '<option value="'+s+'"'+(it.s===s?" selected":"")+'>'+ST_LABEL[s]+'</option>';}).join("")+'</select>'+
+        '<div class="step" style="margin-top:12px">备注 / 结论（会进台账）</div>'+
+        '<textarea class="field" id="dNote" placeholder="例：白牌同款多，做加绒+触屏款差异化；工厂 3.2 元/双">'+esc(it.note||"")+'</textarea>'+
+        (it.ai?'<div class="step" style="margin-top:12px">AI 建议</div><div class="legend">'+esc(it.ai)+(it.aiS?' <span class="tag blue">'+ST_LABEL[it.aiS]+'</span>':"")+'</div>':"")+
+        '<div class="dlg__acts"><a class="btn" href="'+ozLink(r)+'" target="_blank">打开 Ozon</a>'+
+          '<button class="btn" type="button" id="dSave">保存</button>'+
+          '<button class="btn ghost" type="button" id="dCancel">取消</button></div>'+
+      '</div>'+
+    '</div>';
+  const d=document.getElementById("dlg");
+  if(typeof d.showModal==="function")d.showModal();else d.setAttribute("open","");
+}
+function saveDetail(){
+  if(!dlgSku)return;
+  const s=document.getElementById("dStatus").value;
+  const note=document.getElementById("dNote").value.slice(0,300);
+  const it=STORE.items[dlgSku]||{s:"none",note:"",ai:"",aiS:"",ts:0};
+  it.s=s;it.note=note;it.ts=Date.now();
+  STORE.items[dlgSku]=it;saveStore();
+  document.getElementById("dlg").close();
+  refreshSide();
+}
+
+/* ============================================================
+   12. 状态变更 / 导出 / 工具
+   ============================================================ */
+function setStatus(sku,s){
+  const it=STORE.items[sku]||{s:"none",note:"",ai:"",aiS:"",ts:0};
+  it.s=s;it.ts=Date.now();
+  if(s==="none"&&!it.note&&!it.ai)delete STORE.items[sku];else STORE.items[sku]=it;
+  saveStore();refreshSide();
+}
+
+function copyText(text,btn){
+  function done(){if(!btn)return;const o=btn.textContent;btn.textContent="已复制";setTimeout(function(){btn.textContent=o;},1400);}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done,function(){fallback();});
+  else fallback();
+  function fallback(){
+    const ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy");}catch(e){}ta.remove();done();
+  }
+}
+function download(name,text,mime){
+  const blob=new Blob(["\ufeff"+text],{type:mime||"text/plain;charset=utf-8"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},3000);
+}
+function exportRows(rows,name){
+  if(!rows.length){alert("没有可导出的数据");return;}
+  const head=["SKU","品牌","品名","售价RUB","销量","GMV_RUB","评论数","评分","体积L","机会分","状态","卖家","卖家货号","模式","Ozon链接"];
+  const out=[head.join(",")];
+  rows.forEach(function(r){
+    const it=itemOf(r.sku);
+    const a=[r.sku,r.brand,r.name,r.price,r.sold,r.gmv,r.rev,r.rate,r.vol,r.score,ST_LABEL[stOf(r.sku)],r.seller,r.art,r.sch,ozLink(r)];
+    out.push(a.map(function(v){v=(v==null)?"":String(v);return '"'+v.replace(/"/g,'""')+'"';}).join(","));
+  });
+  download("ozon-手套-"+name+"-"+rows.length+"条.csv",out.join("\r\n"),"text/csv;charset=utf-8");
+}
+function exportLedger(){
+  const items=Object.keys(STORE.items).filter(function(k){return STORE.items[k].s!=="none"&&BY[k];});
+  if(!items.length){alert("台账还是空的");return;}
+  const head=["SKU","品牌","品名","售价RUB","销量","GMV","机会分","人工状态","AI建议","一致性","备注","更新时间"];
+  const out=[head.join(",")];
+  items.forEach(function(k){
+    const r=BY[k],it=STORE.items[k],a=it.aiS||normSug(it.ai);
+    const conf=!a?"未判定":(a===it.s?"一致":"冲突");
+    const row=[k,r.brand,r.name,r.price,r.sold,r.gmv,r.score,ST_LABEL[it.s],it.ai||"",conf,it.note||"",it.ts?new Date(it.ts).toLocaleString("zh-CN"):""];
+    out.push(row.map(function(v){v=(v==null)?"":String(v);return '"'+v.replace(/"/g,'""')+'"';}).join(","));
+  });
+  download("ozon-手套-决策台账-"+items.length+"条.csv",out.join("\r\n"),"text/csv;charset=utf-8");
+}
+function clearAll(){
+  if(!confirm("清空所有状态、备注和 AI 建议？导出的 CSV 不受影响。"))return;
+  STORE.items={};STORE.log=[];saveStore();refreshSide();
+}
+function goView(v){S.view=v;S.page=1;syncTabs();refreshSide();}
+function goBoard(f){
+  S.view="board";S.boardFilter=f||"active";S.page=1;syncTabs();refreshSide();
+}
+function openAI(){
+  S.view="ai";syncTabs();renderView();
+}
+function syncTabs(){
+  document.querySelectorAll("#tabs button").forEach(function(b){
+    b.classList.toggle("on",b.getAttribute("data-view")===S.view);
+  });
+}
+
+/* ============================================================
+   13. 事件绑定与启动
+   ============================================================ */
+document.getElementById("tabs").addEventListener("click",function(e){
+  const b=e.target.closest("button[data-view]");if(!b)return;
+  S.view=b.getAttribute("data-view");S.page=1;S.limit=60;syncTabs();refreshSide();
+});
+
+let qTimer=null;
+const qEl=document.getElementById("q");
+qEl.addEventListener("keydown",function(e){
+  if(e.key==="Enter"){e.preventDefault();apply();}
+  if(e.key==="Escape"){this.value="";apply();}
+});
+function apply(){
+  const v=qEl.value.trim().toLowerCase();
+  S.q=v?v.split(/\s+/).filter(Boolean):[];S.page=1;
+  compute();renderHead();renderView();
+}
+document.getElementById("q").addEventListener("input",function(){
+  const v=this.value.trim().toLowerCase();
+  clearTimeout(qTimer);
+  qTimer=setTimeout(function(){
+    S.q=v?v.split(/\s+/).filter(Boolean):[];S.page=1;
+    compute();renderHead();renderView();
+  },150);
+});
+
+document.getElementById("view").addEventListener("click",function(e){
+  const d=e.target.closest("[data-detail]");
+  if(d){openDetail(d.getAttribute("data-detail"));return;}
+  const ob=e.target.closest("[data-only-brand]");
+  if(ob){S.brands.clear();S.brands.add(ob.getAttribute("data-only-brand"));S.view="sku";S.page=1;syncTabs();refreshSide();}
+});
+
+document.getElementById("view").addEventListener("change",function(e){
+  const sel=e.target.closest("[data-st]");
+  if(sel){setStatus(sel.getAttribute("data-st"),sel.value);}
+});
+
+document.getElementById("dlgClose").onclick=function(){document.getElementById("dlg").close();};
+document.getElementById("dlg").addEventListener("click",function(e){
+  if(e.target.id==="dSave")saveDetail();
+  else if(e.target.id==="dCancel")document.getElementById("dlg").close();
+  else if(e.target===this)this.close();
+});
+
+document.getElementById("filterBtn").onclick=function(){
+  document.body.classList.toggle("drawer");
+};
+
+compute();renderHead();renderSide();syncTabs();renderView();
+</script>
+</body>
+</html>
